@@ -1,0 +1,328 @@
+{
+  "format": "UTF-8 CSV with a header row",
+  "currency": "One micro-USD equals 0.000001 USD.",
+  "constants": {
+    "bids_repeat_then_cold": {
+      "A": [
+        430,
+        850
+      ],
+      "B": [
+        410,
+        820
+      ],
+      "C": [
+        300,
+        750
+      ],
+      "D": [
+        250,
+        1150
+      ]
+    },
+    "base_agreement_percent": {
+      "AB": 94,
+      "CB": 95,
+      "AD": 76,
+      "CD": 91
+    },
+    "judge_bid": 1200,
+    "fee_bps": 200,
+    "flat_fee": 100
+  },
+  "assumptions": "All paired cases assume symmetric split decisions, stationary bids, equivalent accepted service and adequate funding. Delivery is a separate experiment.",
+  "tables": {
+    "grid.csv": {
+      "rows": 240,
+      "sha256": "c7ab527b4d9e55ff9b6e418b3bb1fd91399d8358939d1a2790737b4ecab3cda8",
+      "reference": "Table 2",
+      "evidence": "simulation",
+      "assumptions": "Table 1 bids and independent duration. Sweep the four key columns. The incumbent is AB.",
+      "comparator": "Compare minimum expected settlement under all pairs with each named policy.",
+      "columns": {
+        "T": {
+          "unit": "turns",
+          "meaning": "Maximum horizon"
+        },
+        "p": {
+          "unit": "probability [0,1]",
+          "meaning": "Conditional continuation per turn, truncated at T"
+        },
+        "discount": {
+          "unit": "probability [0,1]",
+          "meaning": "Retained supplier quotes its repeat rate with probability h. This is not a percentage discount."
+        },
+        "CB_shift_pp": {
+          "unit": "percentage points",
+          "meaning": "Change from the 95 percent agreement rate of CB"
+        },
+        "H": {
+          "unit": "turns",
+          "meaning": "Expected number of turns including the current turn"
+        },
+        "first": {
+          "unit": "pair",
+          "meaning": "Opening dynamic decision"
+        },
+        "path": {
+          "unit": "space-separated pairs by turn",
+          "meaning": "Optimal route conditional on all turns occurring"
+        },
+        "adaptive": {
+          "unit": "micro-USD",
+          "meaning": "Dynamic optimum over all four pairs"
+        },
+        "static": {
+          "unit": "micro-USD",
+          "meaning": "Best fixed pair chosen once"
+        },
+        "incumbent": {
+          "unit": "micro-USD",
+          "meaning": "Keep AB throughout"
+        },
+        "myopic": {
+          "unit": "micro-USD",
+          "meaning": "Minimize each current expected charge"
+        },
+        "restricted": {
+          "unit": "micro-USD",
+          "meaning": "Dynamic optimum restricted to AB and CD"
+        },
+        "saves_partial": {
+          "unit": "boolean",
+          "meaning": "Adaptive costs strictly less than restricted"
+        },
+        "saves_dynamic": {
+          "unit": "boolean",
+          "meaning": "Adaptive costs strictly less than static"
+        },
+        "pct_vs_restricted": {
+          "unit": "percent",
+          "meaning": "100 times (restricted minus adaptive) divided by restricted"
+        }
+      }
+    },
+    "detours.csv": {
+      "rows": 7,
+      "sha256": "00b5a2321e7768f621ca9a3abd3d40aa3deca9a13545b1848284fd84bffb56b3",
+      "reference": "Section 6",
+      "evidence": "simulation",
+      "assumptions": "48 certain turns, h=1, repeat bid D=250. Sweep cold_D only.",
+      "comparator": "Direct CD throughout versus AD once then CD. The optimizer may also choose other pairs.",
+      "columns": {
+        "cold_D": {
+          "unit": "micro-USD",
+          "meaning": "Gross cold bid of D"
+        },
+        "fixed": {
+          "unit": "micro-USD",
+          "meaning": "Lowest expected fixed charge"
+        },
+        "dynamic": {
+          "unit": "micro-USD",
+          "meaning": "Optimal expected charge"
+        },
+        "path": {
+          "unit": "space-separated pairs by turn",
+          "meaning": "Dynamic optimum for all 48 turns"
+        },
+        "optimal_gain": {
+          "unit": "micro-USD",
+          "meaning": "Fixed minus dynamic. Zero includes the baseline."
+        },
+        "direct_minus_detour": {
+          "unit": "micro-USD",
+          "meaning": "Cost of CD throughout minus AD then CD. Negative means the detour costs more."
+        },
+        "D_direct_net": {
+          "unit": "micro-USD",
+          "meaning": "Expected net receipts of D on direct path"
+        },
+        "D_detour_net": {
+          "unit": "micro-USD",
+          "meaning": "Expected net receipts of D on detour path"
+        }
+      }
+    },
+    "thresholds.csv": {
+      "rows": 5,
+      "sha256": "6c9c9395cc930e227d3f668e877564b596d05cb055d3db3e72e83ecc58f26447",
+      "reference": "Table 3",
+      "evidence": "simulation",
+      "assumptions": "Certain next turn and h=1. Change one Table 1 parameter per row. D repeat bid is 250.",
+      "comparator": "Find the smallest integer cold bid of D where AD then CD beats direct CD.",
+      "columns": {
+        "agreement_AD": {
+          "unit": "percent",
+          "meaning": "Agreement rate for AD"
+        },
+        "repeat_A": {
+          "unit": "micro-USD",
+          "meaning": "Gross repeat bid of A"
+        },
+        "weight_gap": {
+          "unit": "probability difference",
+          "meaning": "D payment probability with C minus that with A"
+        },
+        "repeat_gap": {
+          "unit": "micro-USD",
+          "meaning": "Expected repeat charge AD minus CD"
+        },
+        "minimum_cold_D": {
+          "unit": "micro-USD",
+          "meaning": "Minimum strictly profitable D cold bid"
+        },
+        "ratio": {
+          "unit": "multiple",
+          "meaning": "Minimum cold bid divided by 250"
+        }
+      }
+    },
+    "certificates.csv": {
+      "rows": 240,
+      "sha256": "874d045c6a51e4a8e2f9eecda1c80ee64a4944054e38f70883206fbe2af1ca8f",
+      "reference": "Appendix B",
+      "evidence": "simulation",
+      "assumptions": "Table 1 bids and independent duration. Sweep the four key columns. The incumbent is AB.",
+      "comparator": "Replace each direct entry by shortest path cost and compare with the fixed choice.",
+      "columns": {
+        "T": {
+          "unit": "turns",
+          "meaning": "Maximum horizon"
+        },
+        "p": {
+          "unit": "probability [0,1]",
+          "meaning": "Conditional continuation per turn, truncated at T"
+        },
+        "discount": {
+          "unit": "probability [0,1]",
+          "meaning": "Retained supplier quotes its repeat rate with probability h. This is not a percentage discount."
+        },
+        "CB_shift_pp": {
+          "unit": "percentage points",
+          "meaning": "Change from the 95 percent agreement rate of CB"
+        },
+        "delta": {
+          "unit": "micro-USD",
+          "meaning": "Maximum entry gap from AB"
+        },
+        "fixed": {
+          "unit": "micro-USD",
+          "meaning": "Best direct fixed cost B"
+        },
+        "relaxed": {
+          "unit": "micro-USD",
+          "meaning": "Best relaxed fixed cost B_D"
+        },
+        "certified": {
+          "unit": "boolean",
+          "meaning": "B_D equals B, sufficient under NBUE"
+        }
+      }
+    },
+    "controls.csv": {
+      "rows": 240,
+      "sha256": "21153d8190e5b6cc597174e49d60e7eabd7c8f65e88c070ccc477c560127b942",
+      "reference": "Appendix C.2",
+      "evidence": "simulation",
+      "assumptions": "Table 1 bids and independent duration. Sweep the four key columns. The incumbent is AB. No exploration or middle judge. Keep prior pair on ties.",
+      "comparator": "Greedy settlement minimizer versus greedy preparation-score minimizer.",
+      "columns": {
+        "T": {
+          "unit": "turns",
+          "meaning": "Maximum horizon"
+        },
+        "p": {
+          "unit": "probability [0,1]",
+          "meaning": "Conditional continuation per turn, truncated at T"
+        },
+        "discount": {
+          "unit": "probability [0,1]",
+          "meaning": "Retained supplier quotes its repeat rate with probability h. This is not a percentage discount."
+        },
+        "CB_shift_pp": {
+          "unit": "percentage points",
+          "meaning": "Change from the 95 percent agreement rate of CB"
+        },
+        "charge_path": {
+          "unit": "space-separated pairs by turn",
+          "meaning": "Route minimizing current expected settlement"
+        },
+        "preparation_path": {
+          "unit": "space-separated pairs by turn",
+          "meaning": "Route minimizing both preparations plus expected judge cost"
+        },
+        "charge_under_charge": {
+          "unit": "micro-USD",
+          "meaning": "Expected settlement on the charge path"
+        },
+        "charge_under_preparation": {
+          "unit": "micro-USD",
+          "meaning": "Expected settlement on the preparation path"
+        },
+        "proxy_under_charge": {
+          "unit": "micro-USD",
+          "meaning": "Total expected preparation score on the charge path"
+        },
+        "proxy_under_preparation": {
+          "unit": "micro-USD",
+          "meaning": "Total expected preparation score on the preparation path"
+        },
+        "changed": {
+          "unit": "boolean",
+          "meaning": "Routes differ"
+        },
+        "charge_higher": {
+          "unit": "boolean",
+          "meaning": "Preparation route raises settlement"
+        },
+        "proxy_lower": {
+          "unit": "boolean",
+          "meaning": "Preparation route lowers the preparation score"
+        }
+      }
+    },
+    "delivery.csv": {
+      "rows": 2,
+      "sha256": "b4d59844b2985382b117c3153270b3389a32d12430d56ca84ba877fe48ff29fa",
+      "reference": "Appendix C.3",
+      "evidence": "simulation",
+      "assumptions": "Assumed fractions and costs, 3000 retail and 60 percent contribution target.",
+      "comparator": "Compare offers A and B by cost per usable result after screening the bid.",
+      "columns": {
+        "offer": {
+          "unit": "identifier",
+          "meaning": "Illustrative offer"
+        },
+        "bid": {
+          "unit": "micro-USD",
+          "meaning": "Quoted gross payment"
+        },
+        "overhead": {
+          "unit": "micro-USD",
+          "meaning": "Other variable expense per attempt"
+        },
+        "billed_bps": {
+          "unit": "basis points",
+          "meaning": "Assumed billable fraction"
+        },
+        "usable_bps": {
+          "unit": "basis points",
+          "meaning": "Assumed fraction both billable and usable"
+        },
+        "score": {
+          "unit": "micro-USD per usable result",
+          "meaning": "Bid plus overhead divided by the usable fraction"
+        },
+        "bid_ceiling": {
+          "unit": "micro-USD",
+          "meaning": "Retail times allowed cost fraction times billable fraction minus overhead"
+        },
+        "slack": {
+          "unit": "micro-USD",
+          "meaning": "Ceiling minus bid"
+        }
+      }
+    }
+  }
+}

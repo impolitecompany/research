@@ -1,6 +1,6 @@
 [
   {
-    "id": "bhadra-warm-02",
+    "id": "bhadra2026warm",
     "type": "manuscript",
     "title": "Who Pays to Warm an Inference Provider?",
     "author": [
@@ -10,17 +10,18 @@
       }
     ],
     "genre": "Working paper 02",
-    "publisher": "impolite.io",
+    "publisher": "Impolite",
     "issued": {
       "date-parts": [
         [
           2026,
           12,
-          28
+          29
         ]
       ]
     },
-    "URL": "https://github.com/impolitecompany/research/tree/abstract-v1",
-    "note": "Abstract posted 29 December 2026 (UTC)."
+    "URL": "https://impolitecompany.github.io/research/",
+    "version": "1",
+    "note": "Not peer reviewed."
   }
 ]

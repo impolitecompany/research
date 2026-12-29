@@ -1,0 +1,3 @@
+offer,bid,overhead,billed_bps,usable_bps,score,bid_ceiling,slack
+A,300,200,9000,5000,1000.0,880,580
+B,420,200,9000,8000,775.0,880,460

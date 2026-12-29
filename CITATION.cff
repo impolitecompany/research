@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Cite the working paper when using the manuscript or simulations."
+title: "Who Pays to Warm an Inference Provider?"
+authors:
+  - family-names: Bhadra
+    given-names: Amlandeep
+    affiliation: impolite.io
+version: "1"
+date-released: 2026-12-29
+url: "https://impolitecompany.github.io/research/"
+repository-code: "https://github.com/impolitecompany/research"
+preferred-citation:
+  type: manuscript
+  title: "Who Pays to Warm an Inference Provider?"
+  authors:
+    - family-names: Bhadra
+      given-names: Amlandeep
+  year: 2026
+  url: "https://impolitecompany.github.io/research/"
+  notes: "Impolite Working Paper 02, version 1. Not peer reviewed."

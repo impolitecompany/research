@@ -1,0 +1,549 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,array,xcolor,tikz,fancyhdr}
+\usepackage[margin=1in,top=1.02in,bottom=.96in,headheight=15pt,headsep=17pt,footskip=29pt]{geometry}
+\usepackage{amsthm,caption,float,titlesec}
+\usepackage[colorlinks=true,bookmarksopen=true,bookmarksnumbered=true,pdfdisplaydoctitle=true]{hyperref}
+\definecolor{ink}{HTML}{152B37}
+\definecolor{sea}{HTML}{00685F}
+\definecolor{rust}{HTML}{A64423}
+\definecolor{slate}{HTML}{435C70}
+\definecolor{pale}{HTML}{EAF4F1}
+\hypersetup{linkcolor=sea,citecolor=sea,urlcolor=sea,pdftitle={Who Pays to Warm an Inference Provider?},pdfauthor={Amlandeep Bhadra},pdfsubject={Provider switching in multi-turn LLM inference},pdfkeywords={LLM inference, prompt caching, payment on agreement, provider switching, procurement},pdflang={en-US}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{sea}Impolite}
+\fancyhead[R]{\sffamily\footnotesize\color{slate}INFERENCE MARKETS\quad / \quad WORKING PAPER\quad 02}
+\fancyfoot[L]{\sffamily\footnotesize\color{slate}Protocol \& Economics \quad / \quad December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{sea}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parskip}{5.2pt}\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\renewcommand{\arraystretch}{1.19}
+\setlength{\tabcolsep}{5pt}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\titleformat{\section}{\LARGE\sffamily\bfseries\color{ink}}{\thesection}{.8em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{ink}}{\thesubsection}{.7em}{}
+\titleformat{\subsubsection}{\large\sffamily\bfseries\color{ink}}{\thesubsubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{0pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{3pt}
+\captionsetup{font=small,labelfont={bf,sf,color=sea},labelsep=quad,justification=raggedright,singlelinecheck=false,skip=5pt}
+\setlength{\intextsep}{6pt}
+\theoremstyle{definition}
+\newtheorem{proposition}{Proposition}
+\newcommand{\hlx}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\par\endgroup\smallskip}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\mic}{\ensuremath{\mu}\textnormal{USD}}
+\title{Who Pays to Warm an Inference Provider?}
+\author{Amlandeep Bhadra (impolite.io)}
+\date{28 December 2026}
+\begin{document}
+\begingroup
+\sffamily\color{ink}
+\renewcommand{\LARGE}{\fontsize{22}{26}\selectfont\bfseries}
+\maketitle
+\endgroup
+\thispagestyle{fancy}
+\vspace{-1em}
+{\centering\large\sffamily\color{sea}Provider switching under payment on agreement\par}
+
+\begin{abstract}
+In multi-turn LLM inference, prompt caching can preserve reusable context even when a provider earns nothing. Under payment on agreement, only answers that match the final decision earn payment. We show when a buyer can reduce its expected bill by introducing a supplier through a lower-agreement partner and then switching partners. If the next turn is certain, the switch pays exactly when the drop in expected entry charges exceeds the intermediate pair's extra repeat cost. With uncertain continuation, postponing the other entrant also matters.
+
+In one simulated market the effect begins at a cold bid 14.492 times the repeat bid. At the baseline ratio of 4.6, the optimal policy saves nothing over the best fixed pair. At a ratio of 20, the buyer saves 104.395 microdollars over 48 turns while the entrant loses 371.25 in expected receipts. Published token rates permit large discounts on some input mixes. We have no observed provider bids showing this behavior.
+
+We adapt classical rent-or-buy arguments to compare fixed and repeated selection. Of 240 synthetic cases, 154 favor allowing partial replacement over restricting the choice to two disjoint pairs, including 60 with no repeat discount. The best fixed pair ties the dynamic optimum throughout. Every duration law in the grid satisfies the residual demand condition by construction. We did not test the payment effect in production. Separate system checks provide no estimate of customer savings or answer quality.
+
+\end{abstract}
+
+\section*{Why the partner matters}
+Suppose a buyer wants to move from providers $AB$ to $CD$. If $D$ earns its higher cold price only when its answer matches the decision, the buyer may prefer to use $AD$ for one turn. With $A$, provider $D$ earns payment less often. By the time $C$ arrives, $D$ can quote its lower repeat price even if its initial answer earned nothing.
+
+\hlx{\textbf{Question for a buyer.} Does the change reduce work, shift the cost to the supplier, or merely postpone an expense until another turn arrives? Section~\ref{incentives} separates these effects under explicit assumptions.}
+
+{\small\color{slate}Working paper 02.\enspace The analysis takes bids as given. Appendix~\ref{local} reports separate tests of local reuse, hosted spending limits and simulated single delivery.\par}
+
+\clearpage
+\section{What the buyer purchases}\label{market}
+For a bounded step, an application supplies a task, permitted providers, a deadline, an acceptance rule and a maximum charge. Figure~\ref{fig:cycle} shows how the service requests quotes, chooses a pair and, if needed, consults an adjudicator. A thread can span many separately authorized steps. Earlier prompts may live in the application's records even when no provider retains a usable prefix.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small\sffamily},node distance=0pt]
+\tikzset{box/.style={draw=slate,rounded corners=2pt,align=center,minimum height=1.05cm,text width=2.65cm},arr/.style={->,thick,draw=slate}}
+\node[box] (q) at (0,0) {Filter offers\\and reserve funds};
+\node[box,fill=pale,draw=sea] (a) at (3.55,0) {Select a pair\\for this turn};
+\node[box] (b) at (7.1,0) {Collect answers\\and adjudicate};
+\node[box] (c) at (10.65,0) {Settle the job\\and record state};
+\draw[arr](q)--(a);\draw[arr](a)--(b);\draw[arr](b)--(c);
+\draw[arr] (c.south)--++(0,-.43) -| (q.south);
+\node[fill=white,text=sea] at (5.35,-.96) {Next turn, subject to the remaining budget};
+\end{tikzpicture}
+\caption{Paired procurement. Filter offers and reserve funds, select two providers, adjudicate their answers and settle the job. The loop returns to filtering only if the remaining budget permits another turn. The application maintains the record.}\label{fig:cycle}
+\end{figure}
+
+\subsection*{The existing settlement rule}
+Impolite's WorkSettlement v3 authorization names two primary providers, an optional middle provider and a trusted provider. It binds a prompt specification hash, nonce, price ceilings, fee limits, budget and deadlines. Equal primary reveals settle by agreement. On a split, a middle answer may decide by matching a primary, or a trusted answer may decide. An unresolved job pays nobody. A resolved job pays the deciding provider or providers and the other presented answers that match the decision. A batch preserves each job's terms.
+
+For gross offer $b_i$ in integer token units and total fee rate $f$ in basis points, let $g_i=\lfloor b_i f/20000\rfloor$. A paid provider receives $b_i-g_i$. The caller pays $c_i=b_i+g_i$. If $W$ denotes the paid set and $L$ the flat fee, the caller's settlement charge is
+\[
+  P(W)=L\,\mathbf{1}\{W\ne\varnothing\}+\sum_{i\in W}c_i .
+\]
+The application bill, the caller's settlement charge and the provider's execution cost are distinct quantities. A losing supplier can incur real cost even when its payout is zero. We optimize expected caller charge in the analysis below.
+
+\subsection*{Three prices for one step}
+A hosted customer can pay a flat retail price while the service pays a variable amount to settle the job. The providers can spend money on both answers even when only one earns a payout. Sections~\ref{model}--\ref{incentives} minimize the caller's expected settlement charge. Appendix~\ref{hosted} compares this objective with a score that counts both preparations. Appendix~\ref{single} considers a separate contract for one delivery.
+
+\clearpage
+\section{A model of pair procurement}\label{model}
+Let $\mathcal R$ be a fixed finite set of eligible primary pairs. Each pair must satisfy the buyer's restrictions, including any distinct-operator and model-family requirements. The buyer also screens all potential readers, including judges, for privacy. A quality floor and deadline apply before price ranking. In the model all surviving routes deliver equivalent accepted service. This strong assumption allows us to isolate settlement economics.
+
+\subsection*{Payment on a match}
+To obtain a tractable special case, omit the middle provider and assume every job resolves. Pair $r=\{i,j\}$ agrees with probability $a_r$. On a split the trusted judge always matches exactly one primary, each with probability $1/2$. Each primary therefore earns payment with probability
+\[
+ w_r=a_r+(1-a_r)/2=(1+a_r)/2 .
+\]
+This describes, for example, a symmetric split on a binary label. With open-ended text, a judge may match neither primary. In that case estimate the full distribution of $W$ and use the charge in Section~\ref{market}. Agreement alone cannot identify it.
+
+A supplier quotes cold and repeat gross bids. Write $c_i^C,c_i^R$ for the corresponding fee-inclusive charges, with $c_i^C\ge c_i^R$. Let $s$ be the previous pair. A retained supplier offers its repeat rate with probability $h$, independently of payment eligibility. A new supplier charges the cold rate if paid. Let $d_i=h(c_i^C-c_i^R)$. The expected charge for choosing $r$ is
+\begin{align}
+ C(s,r)&=m_r+F_{sr},\label{eq:decomp}\\
+ m_r&=L+(1-a_r)c_J+w_r\sum_{i\in r}(c_i^C-d_i),\nonumber\\
+ F_{sr}&=w_r\sum_{i\in r\setminus s}d_i .\nonumber
+\end{align}
+Here $c_J$ is the judge's fee-inclusive price. $m_r$ is a repeat step's expected charge. $F_{sr}$ is the incremental cost of entering $r$ from $s$. A physical cache hit without a lower price produces no monetary saving in this expression. Both rates are known in advance. The applicable rate is revealed after selection and capped by the authorized ceiling. If known earlier, condition on it.
+
+\subsection*{Time and information}
+There are at most $T$ further turns. Turn zero is certain. Let $q_t$ be the probability of reaching turn $t$, independent of actions, and $H=\sum_{t=0}^{T-1}q_t$. The buyer observes survival and its past choices. A provider remains eligible after losing a match if it processed the preceding prompt and can reuse its prefix. No new signals change the costs, quality or eligibility. Only the preceding pair can be warm. The service can fund any modeled path. Binding cumulative budgets, volatile capacity and learning from outcomes need an enlarged state space.
+
+\clearpage
+\section{When a single pair suffices}\label{bound}
+Start at pair $s_0$. The best policy that picks a pair immediately and keeps it has expected cost
+\[
+ B=\min_{r\in\mathcal R}\{F_{s_0r}+Hm_r\}.
+\]
+Let $V$ be the minimum over all sequences of pairs chosen conditional on survival. Define $D(s,r)$ as the shortest directed path cost from $s$ to $r$ with nonnegative edge weights $F$. The largest possible saving on entry via a detour is
+\[
+ \Delta=\max_{r\in\mathcal R}\bigl(F_{s_0r}-D(s_0,r)\bigr).
+\]
+
+\hlx{\begin{proposition}\label{prop:1}
+If $\sum_{t=j}^{T-1}q_t\le Hq_j$ for each $j$, then
+$0\le B-V\le\Delta$. In particular, if every direct entry from the incumbent is a shortest path, a single immediate choice is optimal.
+\end{proposition}}
+
+\textbf{Proof.} Consider any realized sequence of policy choices on the path where all turns occur. Write $r_{-1}=s_0$, $e_j=F_{r_{j-1}r_j}$ and $r_t$ for the chosen pair at $t$. The direct entry fee is at most $D(s_0,r_t)+\Delta\le\sum_{j=0}^{t} e_j+\Delta$. Since $B$ is a minimum, it is bounded by a weighted average of single-pair costs with weights $q_t/H$. Thus
+\begin{align*}
+ B &\le \sum_t q_t m_{r_t}+\sum_t(q_t/H)F_{s_0r_t}\\
+   &\le \sum_t q_t m_{r_t}+\Delta+\sum_j e_j\frac{\sum_{t=j}^{T-1}q_t}{H}\\
+   &\le \sum_t q_t(m_{r_t}+e_t)+\Delta .
+\end{align*}
+The last sum is the sequence's expected cost. Averaging over any private randomization preserves the inequality. Minimizing gives $B\le V+\Delta$. A single pair is an admissible policy, so $V\le B$.\hfill$\square$
+
+\subsection*{When survival matters}
+The condition is discrete \emph{new better than used in expectation} (NBUE)~\cite{nbue}. Its two-state core is the age-replacement criterion of Marshall and Proschan~\cite[Theorem 2.2]{marshall}. Proposition~\ref{prop:1} is the $\alpha=1$ case of Proposition~\ref{prop:2}. A known horizon and $q_t=p^t$ truncated at $T$ both satisfy it.
+
+For $m_u>m_v$, choosing $v$ once beats choosing $u$ once exactly when $H(m_u-m_v)>F_{s_0v}-F_{s_0u}$. Use expected demand within the quote, including this turn. Related comparisons cover model switches, cache migration and context edits~\cite{turn,park,edit,turncost,relay}.
+
+\textbf{A boundary example.} A thread lasts one turn with probability $.9$ and 100 otherwise. The incumbent costs 10 per turn. A rival costs 20 to enter and zero thereafter. The best fixed choice costs 20. Serve one turn for 10, then switch if a second arrives. The expected cost is $10+.1(20)=12$. On survival, expected remaining demand jumps from 10.9 to 99.
+
+\clearpage
+\section{A partial switch can win}\label{example}
+Consider two pools $\{A,C\}$ and $\{B,D\}$. Buy one answer from each. Both incumbents $A,B$ are eligible for repeat prices. All bids are synthetic. We express prices in millionths of a US dollar (\mic), set $f=200$, $L=100$, $b_J=1200$, $h=1$, and use the same judge throughout. These fee parameters mirror a December 2026 configuration. No provider supplied these bids.
+
+\begin{table}[H]
+\centering
+\begin{minipage}[t]{.34\linewidth}
+\centering\small
+\begin{tabular}{@{}crr@{}}
+\toprule
+Provider&Repeat&Cold\\\midrule
+$A$&430&850\\
+$B$&410&820\\
+$C$&300&750\\
+$D$&250&1150\\\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{.63\linewidth}
+\centering\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+Pair&$a_r$&$F_{AB,r}$&$m_r$&Reserve\\\midrule
+$AB$&.94&0&995.280&2998\\
+$CB$&.95&442.650&859.675&2897\\
+$AD$&.76&799.920&994.560&3331\\
+$CD$&.91&1301.665&739.105&3230\\\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{Quoted gross bids at left. At right, expected entry and repeat charges and a conservative cold reserve covering both primaries, the judge and the fee. Reserves are ceilings for admission. They are not expected invoices.}\label{tab:offers}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=.95cm,y=.00205cm,font=\footnotesize\sffamily]
+\fill[slate!6] (1,-1950) rectangle (3.26426,1200);
+\fill[sea!9] (3.26426,-1950) rectangle (7.12462,1200);
+\fill[rust!6] (7.12462,-1950) rectangle (12,1200);
+\foreach \y in {-1500,-1000,-500,0,500,1000}{
+ \draw[slate!20] (1,\y)--(12,\y);
+ \node[left,text=slate] at (.95,\y){$\y$};}
+\foreach \x in {1,2,4,5,6,8,9,10,11,12}{\node[below] at (\x,-1950){\x};}
+\draw[slate,dashed] (3.26426,-1950)--(3.26426,1200);
+\draw[slate,dashed] (7.12462,-1950)--(7.12462,1200);
+\draw[thick,slate] (1,0)--(12,0);
+\draw[very thick,sea] (1,307.045)--(12,-1184.610);
+\draw[very thick,rust] (1,1045.49)--(12,-1772.435);
+\draw[line width=2.2pt,slate] (1,0)--(3.26426,0);
+\draw[line width=2.2pt,sea] (3.26426,0)--(7.12462,-523.48);
+\draw[line width=2.2pt,rust] (7.12462,-523.48)--(12,-1772.435);
+\node[above,text=slate] at (2.13,1200){Keep $AB$};
+\node[above,text=sea] at (5.2,1200){Replace $A$ with $C$};
+\node[above,text=rust] at (9.55,1200){Replace both};
+\node[below] at (3.26426,-1950){3.26};
+\node[below] at (7.12462,-1950){7.12};
+\node[below] at (6.5,-2240){Expected remaining turns $H$};
+\node[rotate=90] at (-.33,-375){Cost relative to $AB$ ($\mu$USD)};
+\node[right,text=slate] at (12,0){$AB$};
+\node[right,text=sea] at (12,-1184.61){$CB$};
+\node[right,text=rust] at (12,-1772.435){$CD$};
+\end{tikzpicture}
+\caption{Fixed-pair charge relative to $AB$ versus expected remaining turns. The cheapest line moves from $AB$ to $CB$ at 3.264 turns and to $CD$ at 7.125. The omitted $AD$ costs more than $CB$.}\label{fig:crossings}
+\end{figure}
+
+\subsection*{Why two alternatives give the wrong answer}
+In Figure~\ref{fig:crossings}, comparing $AB$ and $CD$ alone would switch at $H=5.081$. With all pairs available, $CB$ enters at $H=3.264$ and stays cheapest until $H=7.125$. At $H=5$, its expected charge is $4{,}741.025$ versus $4{,}976.400$ for $AB$. It combines $B$'s repeat price with $C$'s lower bid and a slightly lower probability of calling the judge.
+
+If a buyer instead has a per-step reserve ceiling of $3{,}100$, $AD$ and $CD$ are both inadmissible. Long expected duration cannot make an unfunded opening step affordable. The application should filter before optimizing.
+
+\clearpage
+\section{An exact finite comparison}\label{grid}
+For truncated geometric continuation, the value with $n$ potential steps left and previous pair $s$ obeys
+\[
+ V_0(s)=0,\qquad V_n(s)=\min_{r\in\mathcal R}
+       \bigl\{C(s,r)+pV_{n-1}(r)\bigr\}.
+\]
+This follows by conditioning on the next turn. With $K$ feasible pairs, the recursion takes $O(TK^2)$ comparisons and $O(K)$ rolling value storage. Keeping a policy for all times takes $O(TK)$ extra entries. We compute values with exact fractions and prefer the incumbent on ties.
+
+\subsection*{Design and baselines}
+Use the bids in Table~\ref{tab:offers}, allow all pairs, and vary $T\in\{3,6,12,24\}$, $p\in\{.5,.7,.8,.9,1\}$, $h\in\{0,.5,.8,1\}$ and $a_{CB}\in\{.85,.95,1\}$. The 240 cells are a factorial sensitivity exercise on a single constructed market. The restricted optimizer can freely change between $AB$ and $CD$. The myopic buyer chooses the lowest current charge among all four pairs each turn. The fixed buyer minimizes $F_{AB,r}+Hm_r$ once.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Cases with strictly lower charge than}&Largest gain vs.\\
+$h$&Restricted&Myopic&Fixed&restricted\\\midrule
+0&60/60&0/60&0/60&6.81\%\\
+.5&47/60&47/60&0/60&10.08\%\\
+.8&28/60&33/60&0/60&9.22\%\\
+1&19/60&30/60&0/60&8.75\%\\\midrule
+All&154/240&110/240&0/240&10.08\%\\\bottomrule
+\end{tabular}
+\caption{Strict improvements of the full dynamic optimizer on the synthetic grid. Percentage savings divide the charge difference by the restricted optimizer's expected charge. Frequencies reflect the chosen grid, with no sampling interpretation.}\label{tab:grid}
+\end{table}
+
+\subsection*{Which comparison matters?}
+At $h=0$ there is no repeat discount. All gains against the restricted set then come from access to a better pair. Calling those gains a caching benefit would be incorrect. When $T=12$, $p=.8$, $h=1$ and $a_{CB}=.95$, the full policy spends $4{,}445.64$ in expectation versus $4{,}634.42$ for the restricted buyer. Reducing $a_{CB}$ to $.85$ changes the initial decision back to $AB$.
+
+All 240 cases in Table~\ref{tab:grid} satisfy NBUE by design. Waiting alone offers no advantage. The fixed rule ties the optimum throughout, even though $\Delta$ can be positive ($68.175$ \mic\ for the base bids). Appendix~\ref{lineage} certifies 223 ties directly. The other 17 follow from the finite comparison.
+
+\clearpage
+\section{When a change of partner pays}\label{incentives}
+In production scheduling a \emph{shortcut item} reduces changeover cost~\cite{shortcut}. Here a partner changes the chance that an entrant earns a cold premium. The buyer retains the benefit of preparation even after a lost payment. This differs from the usual incentive to elicit effort through agreement~\cite{agree,witt,liu}.
+
+\setcounter{proposition}{2}
+Start at $s=AB$. Compare moving directly to $u=CD$ with serving one turn through $r=AD$ and then moving to $u$ if another turn occurs. Both paths keep $u$ thereafter. Let $p$ be the probability of that next turn. The letters can denote any four distinct suppliers with these overlaps.
+\hlx{\begin{proposition}\label{prop:3}
+Under the assumptions in Section~\ref{model}, the expected saving of the indirect path is
+\[
+ S(p)=\underbrace{(w_u-w_r)d_D}_{\text{partner effect}}
+      -\underbrace{(m_r-m_u)}_{\text{extra repeat charge}}
+      +\underbrace{(1-p)w_ud_C}_{\text{deferred entry}} .
+\]
+The change lowers the bill exactly when $S(p)>0$. With a certain next turn, this reduces to $(w_u-w_r)d_D>m_r-m_u$. This compares two specific paths. Another feasible path can beat both.
+\end{proposition}}
+
+\textbf{Proof.} From the third turn onward the previous pair is $u$ on both paths. Subtracting the indirect cost from the direct one leaves
+\[
+ C(s,u)-C(s,r)+p\{C(u,u)-C(r,u)\}
+ =m_u-m_r+F_{su}-F_{sr}-pF_{ru}.
+\]
+By Eq.~\eqref{eq:decomp}, $F_{su}=w_u(d_C+d_D)$, $F_{sr}=w_rd_D$ and $F_{ru}=w_ud_C$. Substitution gives the result.\hfill$\square$
+
+If $p<1$, the buyer sometimes avoids introducing $C$ entirely. Even equal payment probabilities can then favor postponement. To isolate the partner effect we set $p=1$ below and keep $h=1$. The buyer can fund all paths.
+
+\subsection*{Who receives the difference?}
+Change only $D$'s cold bid in Table~\ref{tab:offers} to $5{,}000$. With $A$, $D$ earns payment with probability $.88$. With $C$, it earns payment with probability $.955$. For 48 certain turns, introducing $D$ through $AD$ saves
+\[
+ (.955-.88)(5050-252)-(994.560-739.105)=104.395\ \text{\mic}.
+\]
+The best fixed pair $CD$ costs $40{,}492.700$ \mic. The dynamic optimum $AD$ then $CD$ costs $40{,}388.305$ \mic. Provider $D$ nets $4{,}950$ when paid on entry. Its expected entry receipts fall from $4{,}727.25$ to $4{,}356$. Both paths add $47(.955)(248)$ later, giving totals of $15{,}858.73$ and $15{,}487.48$. The supplier loses $371.25$ \mic\ in receipts for the same number of answers. Other payouts and fees also change. The buyer's saving is no measure of compute saved.
+
+\clearpage
+\subsection{How large must the discount be?}\label{threshold}
+With $D$'s repeat bid fixed at 250, a gross cold bid $b$ gives $d_D=b+\lfloor b/100\rfloor-252$. In the baseline, Proposition~\ref{prop:3} gives $S(1)=.075d_D-255.455$. The smallest profitable integer bid in the baseline row of Table~\ref{tab:thresholds} is $3{,}623$, or $14.492$ times the repeat bid. The Table~\ref{tab:offers} bid of $1{,}150$ gives no benefit.
+
+\begin{table}[H]
+\centering
+\small\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Case & $a_{AD}$ & $A$ repeat & $w_u-w_r$ & $m_r-m_u$ & Min.\ $b$ & $b/250$\\\midrule
+Lower agreement & .71 &430&.100&298.905&3210&12.840\\
+Baseline & \textbf{.76} &\textbf{430}&\textbf{.075}&\textbf{255.455}&\textbf{3623}&\textbf{14.492}\\
+Higher agreement & .81 &430&.050&212.005&4449&17.796\\
+Lower repeat bid & .76 &330&.075&166.575&2450&9.800\\
+Higher repeat bid & .76 &530&.075&344.335&4797&19.188\\\bottomrule
+\end{tabular}
+\caption{Simulated one-turn detour. Bids and repeat-charge gaps are in \mic. $a_{AD}$ and the payment gap are probabilities, and $b/250$ is a ratio. Varying agreement changes both the payment probability and the repeat charge. Varying $A$'s repeat bid holds the probability gap fixed. All other inputs follow Table~\ref{tab:offers} except the cold bid being solved for.}\label{tab:thresholds}
+\end{table}
+
+At baseline agreement, the 48-turn optimizer saves $0$, $.070$, $28.645$ and $104.395$ \mic\ over the best fixed pair at bids $3{,}622$, $3{,}623$, $4{,}000$ and $5{,}000$. Direct $CD$ is optimal at both $250$ and $3{,}622$. Each path's cost is affine in the fee-inclusive cold price for $h=1$, so no path beats $CD$ between those endpoints.
+
+\subsection*{Can published input prices reach this threshold?}
+On 28 December 2026, per million tokens, Claude Sonnet 4.6 listed \$3 base input and \$0.30 reads, a tenfold difference. Its one-hour write at \$6 costs 20 times a read~\cite{claude}. DeepSeek listed off-peak miss and hit prices of \$0.15 and \$0.003 for Flash (50 times), and \$0.66 and \$0.022 for V4 Pro (30 times)~\cite{deepseek}. Output and fresh input reduce the whole-request ratio.
+
+Assume 24,576 reusable tokens, 256 fresh and 230 output at Flash's \$0.60 output rate. A miss costs $3{,}862.8$ \mic\ and a full prefix hit $250.128$ \mic. Setting gross bids equal to rounded list cost with no margin gives $3{,}863$ and $250$, enough for an $18.220$ \mic\ saving in the model. The cold request costs about \$0.0039, above the \$0.003 hosted price per answer even before fees or any margin. With 1,000 output tokens the ratio falls to $6.073$. This example assumes a long prompt beyond our 4,000-character hosted test setting. We have no independent bids or measurements of reuse after nonpayment.
+
+\subsection*{Remark on a fixed preparation fee}
+A verified preparation fee $k_i\ge0$ independent of partner and match gives $F_{sr}=\sum_{i\in r\setminus s}k_i$. Each new supplier must enter on some leg, hence $F_{su}\le F_{sr}+F_{ru}$. This removes the entry shortcut. Deferring $C$ can still help. Paying for preparations can raise expenses and invites false cache-miss claims. The current contract issues no such fee.
+
+\clearpage
+\section{What would establish the effect?}\label{policy}
+\subsection*{Test the assumptions in order}
+Begin with an authorized, non-sensitive workflow. Require independently operated suppliers and comparable acceptance, privacy and timing constraints. Obtain binding cold and repeat quotes. If a supplier withdraws its discount after a lost payment or a change of partner, the mechanism in Section~\ref{incentives} may disappear. Record that outcome before estimating savings.
+
+Keep the entrant, prefix, allowed continuation, deadline and model version fixed. Randomize eligible threads between $CD$ throughout and $AD$ once followed by $CD$. Isolate cache namespaces across arms. Require a second turn in the main comparison so that deferred entry cannot explain the result. Estimate the effect of uncertain continuation separately. If a route itself changes survival, the formula using a common $p$ no longer identifies the difference.
+
+\subsection*{Check the payment model}
+Measure whether $D$ processed the prefix, whether it received payment, its subsequent quote and the price charged on reuse. Check losses as well as wins. A judge may favor one supplier, match neither answer or share a systematic error with both. Estimate each supplier's actual payment probability by pair and report deviations from the symmetric split assumption.
+
+Models can make correlated errors~\cite{kim}. Agreement rewards can sustain uninformative reports~\cite{agree,peer}. Blind reviewers to provider and price. Sample agreements as well as disagreements. Report uncertainty by thread, include failures, and check accepted task completion against an independent application criterion. If the intermediate pair delivers worse service, a smaller invoice is insufficient evidence of buyer benefit.
+
+\subsection*{Measure supplier participation}
+
+For a match-paid primary at gross bid $b_i$ and execution expense $e_i$, expected single-step profit is $w_r(b_i-g_i)-e_i$. With bid 300, net payment 297 and expense 270, break-even requires $a_r\ge 2(270/297)-1\approx .8182$. At agreement rates of .95 and .76 this supplier earns 19.575 and loses 8.64 per attempt, respectively. Record unpaid preparations as well as receipts. In operator accounts, avoid counting a supplier's underlying compute twice when it is already included in the invoice.
+
+\hlx{\textbf{Decision criterion.} Prefer a more complex rule only when it lowers total expense per accepted task at comparable coverage, quality and latency, with sustainable supplier earnings. The proposed comparison remains open.}
+
+\clearpage
+\section{Related work and limits}\label{related}
+\textbf{Auctions with context reuse.} STAR~\cite{star} prices graph workloads with reusable context and derives truthful payments under single-parameter costs. IEMAS~\cite{iemas} includes prefix locality in allocation. Its truthfulness analysis concerns clients and assumes honest agent costs. We take offers as given and study a pair serving one turn. We give no incentive-compatibility guarantee.
+
+\textbf{Procurement.} Lewis and Yildirim~\cite{lewis} study using switching costs to influence supplier competition. Wei et al.~\cite{wei} study entry with private production learning. Liu and Chen~\cite{liu} study effort under agreement bonuses. Our comparison holds bids fixed and varies the peer who determines an entrant's chance of earning its premium.
+
+\textbf{Learning and judging.} Rontogiannis et al.~\cite{reliable} combine quality learning with reverse second-price procurement. Chen et al.~\cite{error} model supplier prediction and buyer evaluation errors. Agreement and peer prediction~\cite{agree,peer,witt} link pay to peers. Section~\ref{incentives} follows the effect through a partner change when a losing supplier retains its cache.
+
+\textbf{Strategic supply.} Hou et al.~\cite{special} analyze specialist and generalist pricing. Gemp et al.~\cite{sequential} study sequential auctions with imperfect competition. Farhadi et al.~\cite{gradual} study when to recruit unreliable providers. The participation calculation in Section~\ref{policy} holds bids fixed. Repricing could remove the saving in Section~\ref{incentives}.
+
+\textbf{Priority and reuse.} Harris et al.~\cite{priority} auction user priority. Miao et al.~\cite{park} use shadow prices for compute and memory inside a serving cluster. Parashar et al.~\cite{turn} derive how many calls repay a switch. TurnCost and Relay-Router~\cite{turncost,relay} consider cache costs in agent loops. Jia et al.~\cite{edit} time context edits by rent-or-buy and use mean residual session life in the LazySweep+ extension.
+
+\textbf{Switching.} Ai et al.~\cite[Section 2.5]{shop} use shortest paths for shop switches. Simchi-Levi and Xu~\cite[Appendix D.1]{bandit} do so for bandits with nonmetric switching costs. Here each intermediate pair serves a real turn. Under triangular entry costs the two-state decomposition in Augustine et al.~\cite{power} gives our zero-gap bounds with the demand calculation in Appendix~\ref{lineage}. The direct proofs allow positive $\Delta$ and arbitrary recurring charges.
+
+\textbf{Operational precedents.} OpenRouter documents sticky routing and session identifiers~\cite{router}. GenLayer uses a leader proposal and validator votes~\cite{genlayer}. Draft ERC-8183 specifies job escrow with evaluator approval~\cite{erc}. A signed approval alone cannot estimate usefulness.
+
+\subsection*{Contribution and scope}\label{limitations}
+We claim no new optimal-stopping result. The propositions are deductions from classical rent-or-buy arguments. In the work reviewed we did not find the specific incentive to introduce a supplier through a lower-agreement partner so as to pay less for an otherwise reusable prefix.
+
+\subsection*{Conclusion}
+A lower-agreement partner can shift preparation expense to the entrant. Whether suppliers retain the prefix and honor the discount after losing payment is unmeasured. The evidence cannot establish savings per completed task.
+
+\clearpage
+\appendix
+\section{What is waiting worth?}\label{appendix}
+A run that survives its opening turns may belong to a much longer class of work. How far can this information alone move the buyer away from the best fixed pair? Keep the information and stationarity assumptions of Section~\ref{model}. Allow arbitrary nonnegative recurring charges $m_r$ and directed entry charges $F_{sr}$ with $F_{rr}=0$.
+
+\subsection*{A two-state benchmark}
+Let $N$ be the number of turns, $q_j=\Pr(N>j)$, $q_T=0$ and $H=\mathbb E[N]$. Rent for one unit per turn until turn $j$. If it arrives, pay $H$ once for free service thereafter, including that turn. The best expected cost divided by $H$ is
+\[
+ \alpha=\min_{0\le j\le T}\left(q_j+\frac{1}{H}\sum_{t<j}q_t\right).
+\]
+This is the discrete spin-block comparison of Karlin et al.~\cite{karlin} as expressed by Augustine et al.~\cite[Section 6, Eq.~(3)]{power}. Renting forever gives one. Subtracting each prefix sum from $H$ shows that $\alpha=1$ exactly under NBUE~\cite{marshall,nbue}. Appendix~\ref{lineage} relates $1-\alpha$ to Koul's deviation with reversed sign~\cite[Section 2.2]{nbue}. The proof splits costs into two-state terms as in additive ski rental~\cite[Section 3]{ski}.
+
+\setcounter{proposition}{1}
+\hlx{\begin{proposition}\label{prop:2}
+For any such demand distribution,
+$\alpha\max\{B-\Delta,0\}\le V\le B$.
+In particular, if direct entry is cheapest, then waiting can save at most a fraction $1-\alpha$ of a positive fixed cost. This fraction is attainable in the general cost model.
+\end{proposition}}
+
+\textbf{Proof.} Fix the choices along the path where all turns occur, as in Section~\ref{bound}. Set $A=\max\{B-\Delta,0\}$, $E_{-1}=0$ and $E_t=\sum_{j=0}^t e_j$. Since $B\le F_{s_0r_t}+Hm_{r_t}\le E_t+\Delta+Hm_{r_t}$, nonnegativity gives
+$Hm_{r_t}\ge A-\min\{A,E_t\}$.
+
+For $0\le j<T$ let $z_j=\min\{A,E_j\}-\min\{A,E_{j-1}\}$. Assign the remaining amount $z_T=A-\min\{A,E_{T-1}\}$ to the never-reached turn. Then $0\le z_j\le e_j$ for $j<T$, $\sum_{j=0}^T z_j=A$ and $Hm_{r_t}\ge\sum_{j>t}z_j$. Exchanging the sums yields
+\[
+ \sum_{t<T}q_t(e_t+m_{r_t})
+ \ \ge\ \sum_{j=0}^{T} z_j\left(q_j+\frac{1}{H}\sum_{t<j}q_t\right)
+ \ \ge\ \alpha A .
+\]
+Averaging over random choices preserves the bound. The fixed policy gives $V\le B$.
+
+For equality with $\Delta=0$, take the two states in the benchmark, starting in the rental state. Returning to rental cannot help. Thus $B=H$ and $V=\alpha H$. This shows that NBUE is necessary for fixed-choice optimality uniformly over all such systems with $\Delta=0$.\hfill$\square$
+
+\textbf{Example.} If $N$ is equally likely to be 1 or 9, $H=5$. Renting once and buying if a second turn arrives costs $1+5/2=3.5$ in expectation. Any later purchase faces the same survival probability until turn 9. Here $\alpha=0.7$ and the attainable saving is 30\% in this two-state example.
+
+\clearpage
+\section{How the comparisons follow}\label{lineage}
+\textbf{Age replacement.} Write $R_j=\mathbb E[\min(N,j)]=\sum_{t<j}q_t$. Marshall and Proschan~\cite[Theorem 2.2, Eq.~(2.6)]{marshall} compare mean time between failures with and without planned replacement. In our notation the relevant inequality is $R_j\ge H\Pr(N\le j)$. Equivalently,
+\[
+ 1-\alpha=\max_{0\le j\le T}\{\Pr(N\le j)-R_j/H\}.
+\]
+This takes the opposite sign inside the supremum from the population comparison in Koul's NBUE test as reviewed by Anis and Basu~\cite[Section 2.2]{nbue}. We use it as a cost comparison, without a statistical test.
+
+\subsection*{How much follows from power management?}
+Consider the ordered power states of Augustine, Irani and Swamy~\cite[Section 6]{power}. The following deduction uses their author manuscript's Lemmas 7 and 9. For a decreasing sequence of rates ending at $m_*$, write $d_i$ for the rate drop and $b_i$ for the fee at change $i$. Applying their Eq.~(8) to discrete turns gives
+\[
+ Hm_*+\sum_i\{d_i R_{j_i}+b_i q_{j_i}\}
+ \ \ge\ \alpha\left(Hm_*+\sum_i\min\{Hd_i,b_i\}\right).
+\]
+Here $j_i$ is the change time. Each term follows by factoring out the smaller cost and using $R_j/H+q_j\ge\alpha$. With triangular fees, Lemma~7 permits pruning to nonincreasing $d_i/b_i$ for positive fees. Then indices with $b_i\le Hd_i$ form a prefix. The expression in parentheses pays those fees and the rate at the end of that prefix for $H$ turns. Direct entry costs no more. This gives $\alpha B$ in that setting, hence $B$ under NBUE. Lotker et al.~\cite[Section 3]{ski} also decompose additive ski rental into two-slope problems.
+
+\subsection*{A check for an individual offer table}
+For arbitrary directed charges let $B_D=\min_r\{D(s_0,r)+Hm_r\}$. Replacing each direct fee by a shortest path relaxes the problem~\cite{bandit}. In Appendix~\ref{appendix}, take $A=B_D$ since $B_D\le E_t+Hm_{r_t}$. Thus $V\ge\alpha B_D$ and $B_D\ge\max\{0,B-\Delta\}$. Under NBUE, $B_D=B$ certifies an immediate choice even if some other direct entry is expensive. On our grid this holds in 223 cells, including 163 with $\Delta>0$. In the other 17 the test is inconclusive. A shortcut need not repay the cost of serving an intermediate turn.
+
+\subsection*{Research record}\label{record}
+{\small
+The hosted description uses \href{https://github.com/impolitecompany/verified-work/tree/93e4ed85f1f595c8fd36b43c74491241a664cd50}{revision 93e4ed8}, the operator's 28 December 2026 release check and the \href{https://api.impolite.io/v1/info}{public service configuration}. Production observations are operator reports. The \href{https://github.com/impolitecompany/verified-work/blob/36aec68633a5eedf74b90f1b3337986db3ef54b3/contracts/DELIVERY.md}{single-generator replay at 36aec68} uses local test funds.
+
+Tables~\ref{tab:offers}--\ref{tab:thresholds} and \ref{tab:scores}--\ref{tab:delivery} use constructed inputs. Table~\ref{tab:timing} summarizes local traces. The paper specifies the grid, scoring rules and tie handling. Timing samples and internal billing logs are outside the submission.
+
+Impolite has a commercial interest in this system. At the check it operated all hosted providers through third-party models and could earn a margin on their bids. No independent supplier participated. OpenAI Codex assisted with research, analysis, code and drafting. Anthropic Claude assisted with code and ran the local timing study. This working paper has not undergone independent peer review. The cited preprints may change. No claim of priority is made.
+\par}
+
+\clearpage
+\section{System notes}\label{local}
+\subsection{Local reuse}\label{timing}
+These checks address implementation questions separately from the payment effect in Section~\ref{incentives}.
+
+A single llama.cpp b12858 worker with one slot on a 32 GiB machine processed a growing thread. We timed arrival of nonempty content and storage in a prototype prepaid ledger. Each turn appended a question and the prior answer after fixed instructions and twenty fictional studio notes. Greedy decoding produced twenty tokens. We used the third-party Inkling 2 Mini Ora build (\texttt{Inkling-2-Mini-Ora-2.6bpw.gguf}, 2.6 bits per weight) and Gemma 3 270M IT (\texttt{gemma-3-270m-it-Q8\_0.gguf}, 8-bit).
+
+In the reuse condition, requests could reuse a common prefix. In the cold condition the same loaded server disabled prefix reuse. The opening line included a different run identifier per condition. It was possible for generated histories to diverge. One Inkling round began with reuse. Three Gemma rounds alternated condition order. This is a local workload comparison with a small number of threads.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Model&Mode&Later steps&Initial content&Stored&Full thread\\
+&&per mode&(ms)&(ms)&(s)\\\midrule
+Inkling 2 Mini&Cold&4&6463&8097&40.49\\
+&Reuse&4&787&2315&16.22\\\addlinespace
+Gemma 3 270M&Cold&27&76&223&2.28\\
+&Reuse&27&27&163&1.83\\\bottomrule
+\end{tabular}
+\caption{Initial content and stored times are medians after the opening turn. The last column averages per-thread sums across rounds including turn zero. Each Inkling thread had five steps and each Gemma thread had ten. Rounding uses the original millisecond samples.}\label{tab:timing}
+\end{table}
+
+\subsubsection*{A useful denominator}
+In the reuse condition, Inkling served 94.1\% of later input tokens from cache. Including the initial request brings the fraction to 77.3\%. For Gemma these shares were 96.6\% and 89.0\%. We divide the sum of cached tokens by the sum of input tokens in each group. These physical measurements cannot be used as the commercial discount probability $h$ without observations of actual offers.
+
+\subsubsection*{Limits of the measurement}
+The local ledger recorded an artificial zero supplier expense. The run excluded remote queues, second providers, adjudication, blockchain settlement and real provider migration. We did not rate the answers. The 70 step records are correlated within threads. They do not support population inference, tail guarantees or a price claim. A faster initial answer may have no effect on release time when the buyer waits for a slower second provider.
+
+A production comparison should randomize eligible policies at the thread level. Record time to an accepted answer, final application state and all attempted work. Include failures and refunds in total expenses, and publish completion rates alongside cost per completed task.
+
+
+\clearpage
+\subsection{Hosted spending limits}\label{hosted}
+On 28 December 2026 Impolite enabled capped prepaid runs. Impolite operated all hosted providers using third-party models. No independent supplier took part. The application sends one prompt per step and supplies the run identifier, total limit, step allowance and retry key. The opening step fixes the wallet's limit for that run. Each run allows one pending step. With gross spend $S$, pending holds $R$ and limit $K$, it admits a new charge $x$ only if
+\[
+ S+R+x\le K,\qquad x\le\text{step allowance}.
+\]
+The wallet must also cover the hold. Admission records the hold and step together. A completed billable step converts the hold to spend. An interrupted step can pause the run for reconciliation. An ordinary request or a different run has its own accounting boundary. WorkSettlement still settles each job under the paired rule.
+
+\subsubsection*{A production check of the spending boundary}
+The operator ran three billed steps at \$0.003 each. All three settled. A replay incurred no additional charge. The service refused a changed run limit, an insufficient step allowance and a fourth step. Another wallet could not retrieve the run. Final spend was \$0.009 with no open hold. This internal check covered one run. Interruption recovery and stale resume requests were tested locally. No customer workload, quality comparison or estimate of reliability follows from the check.
+
+\subsubsection*{The score and the invoice can move in opposite directions}
+For capped runs the score counts both primary bids and expected escalation work. With a prior pair, continuity breaks ties for trained pairs outside exploration and applies within 5\% of the lowest score among equally underexplored pairs. Ordinary paired requests budget the dearer primary on a split. No repeat discount is guaranteed. For one judge, let $x_i$ denote the expected fee-inclusive bid given the previous pair. Adding the common flat fee gives
+
+\[
+ \Psi(s,r)=L+x_i+x_j+(1-a_r)c_J,\quad
+ \Psi(s,r)-C(s,r)=\tfrac{1-a_r}{2}(x_i+x_j).
+\]
+Both primaries work on a split. The gap values the unpaid answer at its fee-inclusive bid. Actual compute expense can differ from that price.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Pair & Agreement & Expected charge $C$ & Preparation score $\Psi$\\\midrule
+$AB$ & .94 & 1,808.140 & \textbf{1,858.720}\\
+$CB$ & .85 & \textbf{1,747.925} & 1,866.800\\\bottomrule
+\end{tabular}
+\caption{Synthetic bids in \mic, with $h=0$. Choosing $AB$ reduces the score by $8.080$ and raises expected settlement by $60.215$ per turn.}\label{tab:scores}
+\end{table}
+
+We compared two greedy rules on the Section~\ref{grid} grid, minimizing $C$ or $\Psi$ at each turn and keeping the incumbent on ties. Their paths differed only in the 20 cells with $h=0$ and $a_{CB}=.85$. Every difference had the direction in Table~\ref{tab:scores}. These cells vary only duration and continuation. We used known probabilities and omitted exploration and the middle judge.
+
+\clearpage
+\subsection{Buying a single delivery}\label{single}
+For a coworker drafting a reply, two useful answers can share no literal wording. Consider a narrower deliverable. Given a support ticket and a policy revision, return the issue category, the missing detail and a proposed next action. The application can check that the fields are present, the action is allowed and the deadline was met. A reviewer can separately assess whether the action fits the ticket. The application retains authority to send a message.
+
+\subsubsection*{Select before generation}
+Filter signed, fixed-price delivery offers by the buyer's restrictions, time, independent quality evidence and worst-case funding. The reference adapter requires at least two eligible operators to select competitively. The sponsor reserves the winner's bid before dispatch. Only the winner receives the prompt. No losing bidder generates an answer. The sponsor can choose which bid to reserve, so enforcement of ranking relies on the operator.
+
+Let $b$ be the winning bid and $o$ the other variable expense per attempt, including handoff and settlement. Let $\beta$ be a conservative billable fraction and $U$ the fraction both billable and independently usable, with $0<U\le\beta\le1$. Stress the full bid on every attempt. At retail price $P_R$ and target contribution fraction $g$, the screen and score are
+\[
+ b+o\le (1-g)P_R\beta,\qquad \text{score}=(b+o)/U .
+\]
+The ratio compares long-run totals on a matched task mix. It does not predict the probability that an entire sequence succeeds. A quality floor and minimum coverage prevent a route from winning by serving only easy tasks.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Offer & Bid $b$ & Other $o$ & $\beta$ & $U$ & Cost per usable result\\\midrule
+A & 300 & 200 & .90 & .50 & 1,000\\
+B & 420 & 200 & .90 & .80 & \textbf{775}\\\bottomrule
+\end{tabular}
+\caption{Illustrative inputs in \mic. With $P_R=3{,}000$ and $g=.60$, both bids fit an $880$ ceiling. B strictly beats A on price per usable result when $U_B>.62$, holding A fixed. Equality gives a score tie.}\label{tab:delivery}
+\end{table}
+
+\subsubsection*{What the local replay establishes}
+Two simulated operators signed the bids in Table~\ref{tab:delivery}. The buyer supplied the assumed rates. A local chain replay dispatched one scripted task, credited 420 units to B and zero to A, and returned 9,580 of 10,000 mock units to the sponsor. Like draft ERC-8183~\cite{erc}, the escrow uses a designated evaluator. It checks a result commitment and approval. A timely submission can go to a dispute reviewer after a one-day check window. The reviewer has two more days. Failure of both reviewers can leave work unpaid. An approval can also be wrong.
+
+The single-generator escrow has no production deployment. Its payment rule changes the object purchased, so the pair bound in Section~\ref{bound} gives no welfare or quality guarantee for this auction.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begingroup
+\footnotesize
+\begin{thebibliography}{33}
+\setlength{\parsep}{0pt}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{star} J. Liu, M. Guo, J. Gan and V. Conitzer. Truthful and Expected-Payment-Optimal Model Routing in Graph-Based Agentic Workflows. \arx{2610.19316v1}, 2026.
+\bibitem{reliable} D. Rontogiannis, A. Artola Velasco and M. Gomez Rodriguez. Learning the Cost of Reliable Inference. \arx{2609.28322v3}, 2026.
+\bibitem{error} H. Chen, Z. Xin, L. Zhang, L. Xue and G. Zhu. Error-Aware Reverse Auction Mechanism for Large Language Model Routing. \arx{2608.12719v2}, 2026.
+\bibitem{special} X. Hou et al. Specialists Hold, Generalists Discount: Asymmetric Equilibrium in LLM Routing Auctions. \arx{2612.08681v1}, 2026.
+\bibitem{sequential} I. Gemp et al. Decentralized LLM Workflows via Sequential Auctions. \arx{2610.22201v1}, 2026.
+\bibitem{gradual} F. Farhadi, M. Chli and N. R. Jennings. Optimal Auction Design for the Gradual Procurement of Strategic Service Provider Agents. \arx{2110.12846v1}, 2021.
+\bibitem{priority} K. Harris, S. Prasad, A. Trockman, N. Haghtalab and M. I. Jordan. Inference Auctions. \arx{2609.40070v2}, 2026.
+\bibitem{park} S. Miao et al. Routing and Cache Retention for Multi-Turn LLM Inference: Theory and Implementation. \arx{2611.34584v2}, 2026.
+\bibitem{turn} A. Parashar et al. Whose turn is it? Context-guided model routing for stateful agents. \arx{2610.19292v1}, 2026.
+\bibitem{ski} Z. Lotker, B. Patt-Shamir and D. Rawitz. Rent, Lease or Buy: Randomized Algorithms for Multislope Ski Rental. \arx{0802.2832v1}, 2008.
+\bibitem{agree} B. Waggoner and Y. Chen. \href{https://cdn.aaai.org/ojs/13151/13151-64-16668-1-2-20201228.pdf}{Output Agreement Mechanisms and Common Knowledge}. HCOMP, 2014.
+\bibitem{peer} A. Gao, J. R. Wright and K. Leyton-Brown. Incentivizing Evaluation via Limited Access to Ground Truth: Peer-Prediction Makes Things Worse. \arx{1606.07042v1}, 2016.
+\bibitem{iemas} H. Liu et al. IEMAS: An Incentive-Efficiency Routing Framework for Open Agentic Web Ecosystems. \arx{2603.17302v1}, 2026.
+\bibitem{edit} H. Jia et al. Mark Now, Sweep Later: Scheduling Context Edits under Prefix Caching in LLM Agents. \arx{2612.28038v1}, 2026.
+\bibitem{witt} L. Witt and L. Klinger. Governing AI Agent Swarms via Cost-Aware Multi-Task Peer Prediction. \arx{2612.14735v1}, 2026.
+\bibitem{erc} D. Crapis et al. \href{https://eips.ethereum.org/EIPS/eip-8183}{ERC-8183: Agentic Commerce}. Draft, 2026.
+\bibitem{shop} L. Ai et al. The Multi-shop Ski Rental Problem. \arx{1404.2671v1}, 2014.
+\bibitem{nbue} M. Z. Anis and K. Basu. Tests for exponentiality against NBUE alternatives: a Monte Carlo comparison. \arx{1207.7311v1}, 2012.
+\bibitem{power} J. Augustine, S. Irani and C. Swamy. \href{https://www.math.uwaterloo.ca/~cswamy/papers/dpm-journ.pdf}{Optimal Power-Down Strategies}. \href{https://doi.org/10.1137/05063787X}{SIAM Journal on Computing}, 2008.
+\bibitem{router} OpenRouter. \href{https://openrouter.ai/docs/guides/best-practices/prompt-caching}{Prompt Caching, Provider Sticky Routing}. Documentation, accessed 28 December 2026.
+\bibitem{genlayer} GenLayer. \href{https://docs.genlayer.com/understand-genlayer-protocol/optimistic-democracy-how-genlayer-works}{How GenLayer works}. Documentation, accessed 28 December 2026.
+\bibitem{marshall} A. W. Marshall and F. Proschan. \href{https://digicoll.lib.berkeley.edu/record/113193/files/math_s6_v1_article-21.pdf}{Classes of Distributions Applicable in Replacement with Renewal Theory Implications}. Sixth Berkeley Symposium, vol. 1, pp. 395--415, 1972.
+\bibitem{karlin} A. R. Karlin, M. S. Manasse, L. A. McGeoch and S. Owicki. Competitive Randomized Algorithms for Non-Uniform Problems. SODA, pp. 301--309, 1990.
+\bibitem{shortcut} D. M. Carvalho and M. C. V. Nascimento. Hybrid matheuristics to solve the integrated lot sizing and scheduling problem on parallel machines with sequence-dependent and non-triangular setup. \arx{2101.04677v1}, 2021.
+\bibitem{kim} E. Kim, A. Garg, K. Peng and N. Garg. Correlated Errors in Large Language Models. \arx{2506.07962v1}, 2025.
+\bibitem{bandit} D. Simchi-Levi and Y. Xu. Phase Transitions in Bandits with Switching Constraints. Posted 2019. \arx{1905.10825v4}, revised 2021.
+\bibitem{turncost} P. Kumar and R. K. Pandey. TurnCost: Turns, Not Observations: Cache-Aware Loop Engineering for Coding Agents. \arx{2610.15093v1}, 2026.
+\bibitem{relay} P. Yao et al. Relay-Router: A Model Routing System for Real-World Agents. \arx{2612.10269v1}, 2026.
+\bibitem{lewis} T. R. Lewis and H. Yildirim. \href{https://doi.org/10.1111/j.1468-2354.2005.00366.x}{Managing Switching Costs in Multiperiod Procurements with Strategic Buyers}. International Economic Review, 2005.
+\bibitem{wei} Q. Wei, J. Zhang and X. Sun. \href{https://doi.org/10.3934/jimo.2020133}{Incentive contract design for supplier switching with considering learning effect}. Journal of Industrial and Management Optimization 17(6), 3559--3580, 2021.
+\bibitem{liu} Y. Liu and Y. Chen. \href{https://ijcai.org/proceedings/2016/532}{Learning to Incentivize: Eliciting Effort via Output Agreement}. IJCAI, 2016.
+\bibitem{claude} Anthropic. \href{https://platform.claude.com/docs/en/about-claude/pricing}{Claude pricing, base input and prompt caching}. Accessed 28 December 2026.
+\bibitem{deepseek} DeepSeek. \href{https://api-docs.deepseek.com/quick_start/pricing/}{Models \& Pricing, off-peak API rates}. Accessed 28 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}
