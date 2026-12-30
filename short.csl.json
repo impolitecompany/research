@@ -1,0 +1,27 @@
+[
+  {
+    "id": "bhadra2026warmshort",
+    "type": "manuscript",
+    "title": "Who Pays to Warm an Inference Provider?",
+    "author": [
+      {
+        "given": "Amlandeep",
+        "family": "Bhadra"
+      }
+    ],
+    "genre": "Working paper 02",
+    "publisher": "Impolite",
+    "issued": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          30
+        ]
+      ]
+    },
+    "URL": "https://impolitecompany.github.io/research/",
+    "version": "Short edition 1",
+    "note": "Not peer reviewed."
+  }
+]

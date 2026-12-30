@@ -1,31 +1,27 @@
 # Who Pays to Warm an Inference Provider?
 
-*Provider switching under payment on agreement*
+**Amlandeep Bhadra** · Impolite Working Paper 02 · 30 December 2026 · Not peer reviewed
 
-**Amlandeep Bhadra** · impolite.io
+[Read the main paper](https://impolitecompany.github.io/research/) · [Four-page PDF](Who-Pays-to-Warm-an-Inference-Provider-short.pdf) · [Markdown](short.md) · [Sources](https://impolitecompany.github.io/research/#sources-1)
 
-**Working paper 02 · Version 1 · 29 December 2026 · Not peer reviewed**
+Your chat app asks two AI providers to answer each message. A rival offers a lower price but charges extra to read the chat history. With five messages left, should you switch?
 
-[Read online](https://impolitecompany.github.io/research/paper.html) · [PDF](Who-Pays-to-Warm-an-Inference-Provider.pdf) · [LaTeX](main.tex) · [Simulations](simulation/) · [Cite](citation.bib)
+The first two pages work through that decision and show how a buyer can save money at a provider’s expense. The last two pages credit the research behind each example. All bids are hypothetical.
 
-## Abstract
+## Cite the main paper
 
-In multi-turn LLM inference, prompt caching can preserve reusable context even when a provider earns nothing. Under payment on agreement, only answers that match the final decision earn payment. We show when a buyer can reduce its expected bill by introducing a supplier through a lower-agreement partner and then switching partners. If the next turn is certain, the switch pays exactly when the drop in expected entry charges exceeds the intermediate pair's extra repeat cost. With uncertain continuation, postponing the other entrant also matters.
+Bhadra, Amlandeep. “Who Pays to Warm an Inference Provider?” Impolite Working Paper 02, short edition, 30 December 2026.
 
-In one simulated market the effect begins at a cold bid 14.492 times the repeat bid. At the baseline ratio of 4.6, the optimal policy saves nothing over the best fixed pair. At a ratio of 20, the buyer saves 104.395 microdollars over 48 turns while the entrant loses 371.25 in expected receipts. Published token rates permit large discounts on some input mixes. We have no observed provider bids showing this behavior.
+[BibTeX](short.bib) · [CSL JSON](short.csl.json) · [Discuss the paper](https://github.com/impolitecompany/research/issues)
 
-We adapt classical rent-or-buy arguments to compare fixed and repeated selection. Of 240 synthetic cases, 154 favor allowing partial replacement over restricting the choice to two disjoint pairs, including 60 with no repeat discount. The best fixed pair ties the dynamic optimum throughout. Every duration law in the grid satisfies the residual demand condition by construction. We did not test the payment effect in production. Separate system checks provide no estimate of customer savings or answer quality.
+## Technical supplement
 
-## Review and reproduction
+The [original paper](https://impolitecompany.github.io/research/paper.html) gives the assumptions, proofs and sensitivity checks. See [the payment comparison](https://impolitecompany.github.io/research/paper.html#S6), [thresholds](https://impolitecompany.github.io/research/paper.html#S6.T3) and [the proposed test](https://impolitecompany.github.io/research/paper.html#S7).
 
-Independent technical feedback is welcome through [GitHub Issues](https://github.com/impolitecompany/research/issues). Please point to a page or equation and explain which conclusion changes. In particular, we welcome evidence about reuse after a lost payment and any counterexample to Proposition 3.
+[Supplement PDF · 16 pages](Who-Pays-to-Warm-an-Inference-Provider.pdf) · [LaTeX](main.tex) · [Original release](https://github.com/impolitecompany/research/tree/paper-02-v1) · [Supplement citation](citation.bib)
 
-See [Section 6](https://impolitecompany.github.io/research/paper.html#S6), [Table 3](https://impolitecompany.github.io/research/paper.html#S6.T3) and [the proposed test](https://impolitecompany.github.io/research/paper.html#S7). The [simulation instructions](simulation/README.md) describe the assumptions, input bids and commands. The paper describes local timings and an internal billing check separately from these simulations.
+## Reproduce the results
 
-Build the PDF by running pdflatex -no-shell-escape -halt-on-error main.tex three times with a current TeX Live installation. The HTML edition was generated using LaTeXML 0.8.8 and formatted for reading on the web.
+The [simulation instructions](simulation/README.md) cover all six CSVs and 14 checks. Table and section numbers in the scripts refer to the supplement. The short paper reports the same expected costs per million chats and rounds the results for display.
 
-## Citation
-
-Bhadra, Amlandeep. “Who Pays to Warm an Inference Provider?” Impolite Working Paper 02, version 1. Manuscript dated 28 December 2026. Released 29 December 2026.
-
-[BibTeX](citation.bib) · [CSL JSON](citation.csl.json) · [Original abstract](https://github.com/impolitecompany/research/tree/abstract-v1)
+The main paper is written in [HTML](index.html). Print with CSS page sizes, background graphics on and browser headers and footers off. The supplement uses pdfLaTeX. Run `pdflatex -no-shell-escape -halt-on-error main.tex` three times to build it.

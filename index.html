@@ -3,98 +3,235 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Who Pays to Warm an Inference Provider? · Impolite research</title>
-<meta name="description" content="In multi-turn LLM inference, prompt caching can preserve reusable context even when a provider earns nothing.">
+<title>Who Pays to Warm an Inference Provider?</title>
+<meta name="author" content="Amlandeep Bhadra">
+<meta name="description" content="A two-page study of when to switch AI providers and why a smaller bill can hide an unpaid first read.">
 <link rel="canonical" href="https://impolitecompany.github.io/research/">
 <meta name="citation_title" content="Who Pays to Warm an Inference Provider?">
 <meta name="citation_author" content="Amlandeep Bhadra">
-<meta name="citation_pdf_url" content="https://impolitecompany.github.io/research/Who-Pays-to-Warm-an-Inference-Provider.pdf">
+<meta name="citation_pdf_url" content="https://impolitecompany.github.io/research/Who-Pays-to-Warm-an-Inference-Provider-short.pdf">
 <meta name="citation_technical_report_institution" content="Impolite">
-<meta name="citation_publication_date" content="2026/12/29">
+<meta name="citation_publication_date" content="2026/12/30">
 <meta name="citation_technical_report_number" content="02">
 <meta name="citation_abstract_html_url" content="https://impolitecompany.github.io/research/">
 <meta property="og:title" content="Who Pays to Warm an Inference Provider?"><meta property="og:type" content="article">
 <meta property="og:description" content="Provider switching under payment on agreement · Working paper by Amlandeep Bhadra">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Who Pays to Warm an Inference Provider?", "name": "Who Pays to Warm an Inference Provider?", "author": {"@type": "Person", "name": "Amlandeep Bhadra"}, "publisher": {"@type": "Organization", "name": "Impolite", "url": "https://impolite.io/"}, "abstract": "In multi-turn LLM inference, prompt caching can preserve reusable context even when a provider earns nothing. Under payment on agreement, only answers that match the final decision earn payment. We show when a buyer can reduce its expected bill by introducing a supplier through a lower-agreement partner and then switching partners. If the next turn is certain, the switch pays exactly when the drop in expected entry charges exceeds the intermediate pair's extra repeat cost. With uncertain continuation, postponing the other entrant also matters. In one simulated market the effect begins at a cold bid 14.492 times the repeat bid. At the baseline ratio of 4.6, the optimal policy saves nothing over the best fixed pair. At a ratio of 20, the buyer saves 104.395 microdollars over 48 turns while the entrant loses 371.25 in expected receipts. Published token rates permit large discounts on some input mixes. We have no observed provider bids showing this behavior. We adapt classical rent-or-buy arguments to compare fixed and repeated selection. Of 240 synthetic cases, 154 favor allowing partial replacement over restricting the choice to two disjoint pairs, including 60 with no repeat discount. The best fixed pair ties the dynamic optimum throughout. Every duration law in the grid satisfies the residual demand condition by construction. We did not test the payment effect in production. Separate system checks provide no estimate of customer savings or answer quality.", "url": "https://impolitecompany.github.io/research/", "inLanguage": "en", "isAccessibleForFree": true, "creativeWorkStatus": "Working paper, not peer reviewed", "encoding": {"@type": "MediaObject", "contentUrl": "https://impolitecompany.github.io/research/Who-Pays-to-Warm-an-Inference-Provider.pdf", "encodingFormat": "application/pdf"}, "datePublished": "2026-12-29", "alternativeHeadline": "Provider switching under payment on agreement", "dateCreated": "2026-12-28"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Who Pays to Warm an Inference Provider?", "name": "Who Pays to Warm an Inference Provider?", "author": {"@type": "Person", "name": "Amlandeep Bhadra"}, "publisher": {"@type": "Organization", "name": "Impolite", "url": "https://impolite.io/"}, "abstract": "When should a chat app switch AI providers? We compare the expected bill for keeping both providers, replacing one or replacing both. In 240 simulations with fixed bids, choosing the best pair once matched the lowest cost achievable by choosing again at every turn. Allowing a change of one provider cut the bill in 154 cases compared with keeping or replacing both together. A separate example shows why a lower bill can come at a provider's expense. When payment depends on agreement, changing a provider's partner for one turn can reduce its chance of earning the higher first price. If it still offers a discount next time, the buyer saves 0.26% while that provider earns 2.34% less over 48 turns. The bids are hypothetical. We have no evidence that independent providers offer this discount after an unpaid answer.", "url": "https://impolitecompany.github.io/research/", "inLanguage": "en", "isAccessibleForFree": true, "creativeWorkStatus": "Working paper, not peer reviewed", "encoding": {"@type": "MediaObject", "contentUrl": "https://impolitecompany.github.io/research/Who-Pays-to-Warm-an-Inference-Provider-short.pdf", "encodingFormat": "application/pdf"}, "datePublished": "2026-12-30", "alternativeHeadline": "Provider switching under payment on agreement", "dateCreated": "2026-12-30", "version": "Short edition 1", "isBasedOn": "https://impolitecompany.github.io/research/paper.html", "numberOfPages": 4}</script>
 <style>
-:root{color-scheme:light dark;--ink:#152b37;--soft:#435c70;--line:#d5dfdc;--pale:#eaf4f1;--sea:#00685f;--page:#fff}
-@media (prefers-color-scheme:dark){:root{--ink:#e6eeec;--soft:#a9bcc4;--line:#2c4048;--pale:#14282d;--sea:#5cc4b6;--page:#0d1a1f}}
-*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}a{color:var(--sea)}
-h1{font-size:2rem;line-height:1.2;margin:.4rem 0 .6rem}h2{font-size:1.25rem;margin:2.4rem 0 .5rem}
-.kind,.by,.note,.sub{color:var(--soft)}.sub{font-size:1.15rem;margin:0 0 .6rem}.kind{font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
-.box{background:var(--pale);padding:1rem 1.1rem;border-radius:6px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.93rem}
-th,td{padding:.45rem .6rem;border-bottom:1px solid var(--line);text-align:right}th{font-weight:600;vertical-align:bottom}
-tr.base td{font-weight:700}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1rem;margin:0}dt{font-weight:600}dd{margin:0}
-@media (max-width:34rem){dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:.6rem}}
-figure{margin:0}figcaption{color:var(--soft);font-size:.88rem;padding-top:.5rem}
-pre{background:var(--pale);padding:.9rem 1rem;border-radius:6px;overflow-x:auto;font-size:.85rem}
-ul{padding-left:1.2rem}li{margin:.25rem 0}
-main{max-width:50rem;padding-top:1rem}header,nav{display:flex;align-items:center;gap:15px;flex-wrap:wrap}header{justify-content:space-between;padding:8px 0 15px;border-bottom:2px solid;margin:0 0 38px}header b{font-weight:950;font-size:26px;letter-spacing:-1.8px}header b span{color:#d41c79}header a{text-decoration:none;color:var(--ink)}small{font:600 12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:#171813;background:#d5ff35;padding:5px 9px}h1{font-size:clamp(37px,6.2vw,66px);letter-spacing:-.05em;line-height:1.04;text-wrap:balance}.sub{font-size:clamp(19px,3vw,25px);margin:17px 0}.kind{letter-spacing:.08em;font-size:12px}.actions{gap:10px;margin:24px 0 14px}.actions a{border:1px solid var(--ink);padding:10px 14px;text-decoration:none;font-size:15px;font-weight:650}.actions .primary{background:var(--ink);color:var(--page)}.actions a:hover{background:#d5ff35;color:#171813}nav{font-size:15px;font-weight:600}h2{border-top:1px solid var(--line);padding-top:17px}p{overflow-wrap:anywhere}#abstract~p:not(.box){font:clamp(18px,2vw,20px)/1.55 Georgia,serif}pre{white-space:pre-wrap;overflow-wrap:anywhere}#abstract~p.note{font:15px/1.5 system-ui}
+:root{--ink:#192d36;--sea:#00665b;--muted:#495e66;--line:#b6c9c8;--tint:#e4f3ed}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:19px/1.49 Georgia,serif;background:#fff}
+main{max-width:42em;margin:auto;padding:0 1.2em}
+section{margin:2.6em 0}
+header,footer,.byline,table,.note{font-family:Arial,sans-serif}
+header,footer{display:flex;justify-content:space-between;align-items:baseline;gap:.6em;flex-wrap:wrap;color:var(--muted);font-size:.78em}
+header{border-bottom:1.2px solid var(--sea);padding-bottom:.55em}
+header strong{font-size:1.17em;color:var(--sea)}
+h1,h2{font-weight:normal;letter-spacing:-.032em;font-size:2em;line-height:1.12;margin:.6em 0 .3em;text-wrap:balance}
+h3{font:700 1.04em/1.24 Arial,sans-serif;margin:1.18em 0 .36em;color:var(--sea)}
+p{margin:.66em 0}
+.byline,.note{font-size:.81em;color:var(--muted);line-height:1.4}
+.byline{margin:0 0 1.25em}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:.16em}
+table{width:100%;border-collapse:collapse;font-size:.89em;font-variant-numeric:tabular-nums;margin:1em 0 .45em}
+td,th{padding:.37em .65em;border-bottom:1px solid #d4dedc;text-align:right}
+thead th{color:var(--muted);font-size:.9em;border-color:var(--line);vertical-align:bottom}
+tbody th{font-weight:400}
+tr>*:first-child{text-align:left}
+.best>*{background:var(--tint);color:#05574d;font-weight:bold}
+footer{border-top:1px solid var(--line);margin-top:2em;padding-top:.65em}
+@media screen and (max-width:590px){
+body{font-size:17px}main{padding:0 1em}section{margin:1.5em 0}h1,h2{font-size:1.7em}
+header,footer{font-size:.75em}td,th{padding:.45em .3em}table{font-size:.8em;line-height:1.3}
+}
+@page{size:letter;margin:0}
+@media print{
+body{font-size:12pt;line-height:1.34;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:none;padding:0}
+section{margin:0;padding:.53in .8in .49in;min-height:10.98in;display:flex;flex-direction:column}
+section+section{break-before:page}
+article{flex:1}
+h1,h2{font-size:24pt}
+h3{margin-top:1.03em}
+footer{margin-top:1em}
+}
+
+.sources ul{margin:0;padding:0;list-style:none}
+.sources li{margin:.48em 0;font-size:.91em}
+.sources li b{font-weight:600}
+.sources h2{font-size:1.7em}
+.sources p{margin:.34em 0}
+.sources a{text-underline-offset:.13em}
+@media print{
+.sources{font-size:10.25pt;line-height:1.2;padding:.48in .72in .46in}
+.sources header,.sources footer{font-size:9pt}
+.sources li{margin:.3em 0;font-size:1em}
+.sources h2{margin:.48em 0 .3em}
+.sources h3{font-size:11.5pt;margin:.69em 0 .26em}
+.sources p{margin:.3em 0 .42em;font:10.25pt/1.24 Arial,sans-serif}
+.sources li a{text-decoration:none}
+}
+.sources .disclosure{margin-top:1em;padding-top:.6em;border-top:1px solid var(--line);font-size:.91em;color:var(--muted)}
+@media screen{
+ section:first-of-type{margin-top:1.45em}
+ header strong a{color:inherit;text-decoration:none}
+ nav{display:flex;align-items:center;gap:.65em 1.15em;flex-wrap:wrap;font:600 .83em/1.45 Arial,sans-serif}
+ nav .primary{background:var(--sea);color:white;padding:.58em 1em;border-radius:.3em;text-decoration:none}
+ nav.mainlinks{margin:1em 0 1.7em}
+ .resources{font-size:.9em;border-top:1px solid var(--line);margin:2em 0 4em;padding-top:.3em}
+ .resources h2{font-size:1.5em}
+ :target{scroll-margin-top:1.25rem}
+ a:focus-visible{outline:solid 2px var(--sea);outline-offset:3px}
+}
+@media print{nav,.resources{display:none} header strong a{color:inherit;text-decoration:none}}
 </style>
 </head>
 <body>
-<main><header><a href="https://impolite.io/"><b>impolite<span>.</span></b></a><small>Working paper 02</small></header>
-<p class="kind">Version 1 · Not peer reviewed</p>
+<main>
+<section>
+<header><strong><a href="https://impolite.io/">Impolite</a></strong><span>Working paper 02 &nbsp; / &nbsp; Short edition</span></header>
+<article>
 <h1 class="citation_title">Who Pays to Warm an Inference Provider?</h1>
-<p class="sub">Provider switching under payment on agreement</p>
-<p class="by"><span class="citation_author">Amlandeep Bhadra</span> · Impolite · 2026-12-29</p>
-<nav class="actions"><a class="primary" href="paper.html">Read the paper →</a><a href="Who-Pays-to-Warm-an-Inference-Provider.pdf">PDF · 16 pages</a><a href="https://github.com/impolitecompany/research">Source on GitHub</a></nav>
-<nav><a href="#partner-effect">Main result</a><a href="#thresholds">Thresholds</a><a href="#data">Simulations</a><a href="#citation">Cite</a></nav>
-<h2 id="abstract">Abstract</h2><p>In multi-turn LLM inference, prompt caching can preserve reusable context even when a provider earns nothing. Under payment on agreement, only answers that match the final decision earn payment. We show when a buyer can reduce its expected bill by introducing a supplier through a lower-agreement partner and then switching partners. If the next turn is certain, the switch pays exactly when the drop in expected entry charges exceeds the intermediate pair&#x27;s extra repeat cost. With uncertain continuation, postponing the other entrant also matters.</p>
-<p>In one simulated market the effect begins at a cold bid 14.492 times the repeat bid. At the baseline ratio of 4.6, the optimal policy saves nothing over the best fixed pair. At a ratio of 20, the buyer saves 104.395 microdollars over 48 turns while the entrant loses 371.25 in expected receipts. Published token rates permit large discounts on some input mixes. We have no observed provider bids showing this behavior.</p>
-<p>We adapt classical rent-or-buy arguments to compare fixed and repeated selection. Of 240 synthetic cases, 154 favor allowing partial replacement over restricting the choice to two disjoint pairs, including 60 with no repeat discount. The best fixed pair ties the dynamic optimum throughout. Every duration law in the grid satisfies the residual demand condition by construction. We did not test the payment effect in production. Separate system checks provide no estimate of customer savings or answer quality.</p>
-<h2 id="evidence">What kind of evidence this is</h2>
-<div class="box"><dl>
-<dt>Observed in production</dt><dd>No. No provider has been observed behaving this way.</dd>
-<dt>Source of the numbers</dt><dd>A model with constructed bids and assumed agreement rates. No provider supplied them.</dd>
-<dt>Customer savings</dt><dd>Not measured. Nothing here estimates savings on real work or answer quality.</dd>
-</dl></div>
-
-<h2 id="proposition-3"><span id="partner-effect"></span>Proposition 3 · When a change of partner pays</h2>
-<p>Two providers answer each turn, and a provider is paid only when its answer matches the final decision. A buyer
-moving from pair AB to pair CD can instead use AD for one turn and then CD. With a certain next turn, the indirect
-path lowers the buyer's expected bill exactly when</p>
-<p class="box">(w<sub>CD</sub> − w<sub>AD</sub>) · d<sub>D</sub> &gt; m<sub>AD</sub> − m<sub>CD</sub></p>
-<p>where w is the probability that D is paid beside each partner, d<sub>D</sub> is the gap between D's cold and repeat
-charges, and m is a pair's expected repeat charge per turn. The saving can reflect a transfer. D is paid less often for its
-costly first turn and still offers its repeat price afterwards.</p>
-
-<h2 id="table-3"><span id="thresholds"></span>Table 3 · How large the cold bid must be</h2>
-<figure><div class="scroll"><table aria-describedby="table-3-caption">
-<thead><tr><th scope="col">Agreement of A and D</th><th scope="col">A&#x27;s repeat bid</th><th scope="col">Payment probability gap</th><th scope="col">Repeat charge gap</th><th scope="col">Minimum cold bid of D</th><th scope="col">Multiple of D&#x27;s repeat bid</th></tr></thead><tbody>
-<tr><td>0.71</td><td>430</td><td>0.100</td><td>298.905</td><td>3,210</td><td>12.840</td></tr>
-<tr class="base"><td>0.76</td><td>430</td><td>0.075</td><td>255.455</td><td>3,623</td><td>14.492</td></tr>
-<tr><td>0.81</td><td>430</td><td>0.050</td><td>212.005</td><td>4,449</td><td>17.796</td></tr>
-<tr><td>0.76</td><td>330</td><td>0.075</td><td>166.575</td><td>2,450</td><td>9.800</td></tr>
-<tr><td>0.76</td><td>530</td><td>0.075</td><td>344.335</td><td>4,797</td><td>19.188</td></tr>
+<p class="byline"><span class="citation_author">Amlandeep Bhadra</span> &nbsp;·&nbsp; 30 December 2026 &nbsp;·&nbsp; Not peer reviewed</p>
+<nav class="mainlinks" aria-label="Paper downloads and links"><a class="primary" href="Who-Pays-to-Warm-an-Inference-Provider-short.pdf">PDF · 4 pages</a><a href="#sources-1">Sources</a><a href="paper.html">Technical supplement</a><a href="#citation">Cite</a></nav>
+<p id="abstract">Your chat app asks two AI providers to answer each message. A rival offers a lower price but charges extra to read the chat history. With five messages left, should you switch?</p>
+<p>Both providers are <em>warm</em>, meaning they can reuse the work of reading earlier messages. <a data-cite="turn" href="https://arxiv.org/abs/2610.19292v1">Anikesh Parashar and colleagues</a> calculate how many turns it takes to cover the cost of switching models. We apply that idea to a pair of providers.</p>
+<h3>Which provider should you keep?</h3>
+<p>You use A and B. You can swap A for C, B for D, or both. Assume all pairs meet the same quality and speed requirements. Add the first bill to four turns at each pair’s repeat price.</p>
+<p class="note">Expected cost per million simulated chats, in US dollars</p>
+<table aria-label="Expected buyer charges for one million simulated chats in US dollars">
+<thead><tr><th scope="col">Choice</th><th scope="col">First turn</th><th scope="col">Each later turn</th><th scope="col">Five turns</th></tr></thead>
+<tbody>
+<tr><th scope="row">Keep A and B</th><td>$995</td><td>$995</td><td>$4,976</td></tr>
+<tr class="best"><th scope="row">Replace A with C</th><td>$1,302</td><td>$860</td><td>$4,741</td></tr>
+<tr><th scope="row">Replace B with D</th><td>$1,794</td><td>$995</td><td>$5,773</td></tr>
+<tr><th scope="row">Replace both</th><td>$2,041</td><td>$739</td><td>$4,997</td></tr>
 </tbody>
-</table></div>
-<figcaption id="table-3-caption">Smallest cold bid of provider D, in millionths of a US dollar, at which the one-turn detour lowers the buyer's
-expected bill. D's repeat bid is 250. The bold row is the baseline market. Comparator: moving to CD directly.</figcaption></figure>
+</table>
+<p class="note">Prices include fees and the cost of judging disagreements. We round each column separately.</p>
+<p><strong>Keep B and bring in C.</strong> You pay about $307 extra on the first turn and save $136 on each later turn. Three more turns cover the switch. By the fifth, you’ve saved $235 per million chats. With eight turns left, C and D become the cheapest pair.</p>
+<h3>Does it pay to choose again every turn?</h3>
+<p><a data-cite="star" href="https://arxiv.org/abs/2610.19316v1">STAR (Jiayuan Liu and colleagues)</a> and <a data-cite="iemas" href="https://arxiv.org/abs/2603.17302v1">IEMAS (Hongze Liu and colleagues)</a> both account for reusable work. We asked how often to choose a pair when bids stay fixed.</p>
+<p id="evidence">We varied chat length, discounts and how often C and B agreed. Letting the buyer swap one provider instead of both cut the bill in 154 of 240 simulations, including all 60 with no discount.</p>
+<p>With all four pairs available, <strong>choosing once was as cheap as choosing every turn</strong> in all 240 cases. We assumed the choice of provider didn’t affect chat length.</p>
+</article>
+<footer><a href="https://github.com/impolitecompany/research/tree/paper-02-v1/simulation">Simulation code and results</a><a href="#sources-1">Sources for this page</a><span>1 / 4</span></footer>
+</section>
+<section>
+<header><strong>Impolite</strong><span>Working paper 02 &nbsp; / &nbsp; Short edition</span></header>
+<article>
+<h2>Who pays for the first read?</h2>
+<p><a data-cite="agree" href="https://cdn.aaai.org/ojs/13151/13151-64-16668-1-2-20201228.pdf">Waggoner and Chen</a> study what happens when people get paid for agreeing. <a data-cite="liu" href="https://ijcai.org/proceedings/2016/532">Liu and Chen</a> ask how that reward affects effort. Our question is what a buyer gets to keep when a provider earns nothing.</p>
+<p>In our example, the app pays both providers when they agree. Otherwise, it pays a judge to pick a winner. The loser earns nothing but still offers the discount next time.</p>
+<p id="proposition-3">Raise D’s bid from $1,150 to $5,000 per million paid first answers. Its repeat bid stays at $250. You want C and D for the next 48 turns. What if you bring in D now, but wait one turn to bring in C?</p>
+<h3 id="partner-effect">D answers 48 times either way</h3>
+<p>D agrees with C 91% of the time. Assume the judge picks D in half of all disagreements. That gives D a 95.5% chance of getting paid. Pair D with A instead and they agree only 76% of the time. D’s chance of getting paid falls to 88%.</p>
+<p>On turn two, D offers the same discount either way. Waiting one turn to hire C delays the cost of C’s first read. From turn three on, the two plans cost the same.</p>
+<table id="table-3" aria-label="Expected US dollars per million simulated 48-turn chats">
+<thead><tr><th scope="col">Plan</th><th scope="col">Buyer pays</th><th scope="col">D receives</th></tr></thead>
+<tbody>
+<tr><th scope="row">C and D for all 48 turns</th><td>$40,492.70</td><td>$15,858.73</td></tr>
+<tr><th scope="row">A and D once, then C and D</th><td>$40,388.31</td><td>$15,487.48</td></tr>
+<tr class="best"><th scope="row">Change</th><td>−0.26%</td><td>−2.34%</td></tr>
+</tbody>
+</table>
+<p class="note" id="table-3-caption">Expected totals per million simulated 48-turn chats. D’s receipts are after fees and before computing costs.</p>
+<h3 id="thresholds">When does the extra switch pay?</h3>
+<p id="scenario-20x">Across a million chats, D can expect payment for 75,000 fewer first answers. Each one would have cost the buyer $0.004798 above the repeat price, including fees. That saves $359.85. Using A instead of C for one turn costs an extra $255.46 at repeat prices.</p>
+<p><strong>The buyer saves about $104. D earns $371 less.</strong> Both plans ask D to read the same million chat histories.</p>
+<p id="baseline">In this example the switch starts to pay when D’s first bid reaches about 14.5 times its repeat bid. At the original bid of $1,150, it <em>adds</em> $187 to the buyer’s bill.</p>
+<p id="limitations">Would a provider still offer the discount after losing the first vote and earning nothing? We have no real bids that answer that question.</p>
+</article>
+<footer><a href="https://impolitecompany.github.io/research/Who-Pays-to-Warm-an-Inference-Provider.pdf">Technical supplement and proofs</a><a href="https://github.com/impolitecompany/research/blob/paper-02-v1/simulation/detours.csv">48-turn results</a><a href="#sources-2">Sources for this page</a><span>2 / 4</span></footer>
+</section>
+<section class="sources" id="sources-1">
+<header><strong>Impolite</strong><span>Sources for page 1 &nbsp; / &nbsp; Working paper 02</span></header>
+<article>
+<h2>When to switch providers</h2>
+<h3>How many turns repay a switch?</h3>
+<p>Parashar and colleagues calculate the break-even point. TurnCost and Relay-Router follow the cost of changing models during a task. Miao’s team studies how long to keep saved context. Jia’s team asks when to edit it.</p>
 <ul>
-<li id="baseline">At the baseline cold bid of 1,150 (4.6 times the repeat bid) the detour saves nothing:
-the gain over the best single pair is 0.</li>
-<li>The effect begins at a cold bid of 3,623, which is 14.492 times the repeat bid.</li>
-<li id="scenario-20x">At a cold bid of 5,000 (20 times the repeat bid) the buyer saves 104.395
-microdollars over 48 turns, while provider D's expected receipts fall by 371.25 microdollars.</li>
+<li id="ref-turn"><b>A. Parashar, A. Dutta, V. Chauhan, S. Gulwani, P. Gupta, H. Hasanbeig, V. Le, A. Tiwari and J. Williams</b> (2026). <a data-cite="turn" href="https://arxiv.org/abs/2610.19292v1">Whose turn is it? Context-guided model routing for stateful agents</a>.</li>
+<li id="ref-turncost"><b>P. Kumar and R. K. Pandey</b> (2026). <a data-cite="turncost" href="https://arxiv.org/abs/2610.15093v1">TurnCost: Turns, Not Observations: Cache-Aware Loop Engineering for Coding Agents</a>.</li>
+<li id="ref-relay"><b>P. Yao, J. Yu, C. Hu, Y. Han and Y. Deng</b> (2026). <a data-cite="relay" href="https://arxiv.org/abs/2612.10269v1">Relay-Router: A Model Routing System for Real-World Agents</a>.</li>
+<li id="ref-park"><b>S. Miao, T. Nie, Y. Zhou, S. Yuan, Y. Lu and Y. Zhu</b> (2026). <a data-cite="park" href="https://arxiv.org/abs/2611.34584v2">Routing and Cache Retention for Multi-Turn LLM Inference: Theory and Implementation</a>.</li>
+<li id="ref-edit"><b>H. Jia, Y. Yang, Y. Liu, S. Luo, C. Wu, Y. Li, Y. Chen, K. Xu, C. Ran, H. Peng, P. S. Yu and B. Chong</b> (2026). <a data-cite="edit" href="https://arxiv.org/abs/2612.28038v1">Mark Now, Sweep Later: Scheduling Context Edits under Prefix Caching in LLM Agents</a>.</li>
 </ul>
-
-<h2 id="limitations">Limitations</h2>
+<h3>How much longer will a chat last?</h3>
+<p>Our proof uses a timing argument from Karlin and colleagues that Augustine, Irani and Swamy adapted to power management. Marshall and Proschan explain when surviving longer tells us something about the wait ahead.</p>
 <ul>
-<li>Bids are taken as given. Repricing or withdrawing a repeat discount after losing payment can remove the effect.</li>
-<li>All compared routes are assumed to deliver equally acceptable answers.</li>
-<li>A split is assumed to pay exactly one of the two providers, each with equal chance.</li>
-<li>The other results in the paper adapt classical rent-or-buy arguments. No priority is claimed.</li>
+<li id="ref-karlin"><b>A. R. Karlin, M. S. Manasse, L. A. McGeoch and S. Owicki</b> (SODA 1990, pp. 301–309). <a data-cite="karlin" href="https://www.academia.edu/123026667/Competitive_randomized_algorithms_for_non_uniform_problems">Competitive Randomized Algorithms for Non-Uniform Problems</a>.</li>
+<li id="ref-power"><b>J. Augustine, S. Irani and C. Swamy</b> (SIAM Journal on Computing, 2008). <a data-cite="power" href="https://www.math.uwaterloo.ca/~cswamy/papers/dpm-journ.pdf">Optimal Power-Down Strategies</a>. · <a href="https://doi.org/10.1137/05063787X">DOI</a></li>
+<li id="ref-marshall"><b>A. W. Marshall and F. Proschan</b> (Sixth Berkeley Symposium, vol. 1, pp. 395–415, 1972). <a data-cite="marshall" href="https://digicoll.lib.berkeley.edu/record/113193/files/math_s6_v1_article-21.pdf">Classes of Distributions Applicable in Replacement with Renewal Theory Implications</a>.</li>
+<li id="ref-nbue"><b>M. Z. Anis and K. Basu</b> (2012). <a data-cite="nbue" href="https://arxiv.org/abs/1207.7311v1">Tests for exponentiality against NBUE alternatives: a Monte Carlo comparison</a>.</li>
 </ul>
-
-<h2 id="data">Reproduce the results</h2>
-<p>Run the simulations locally with Python, or download the tables. The examples use synthetic bids. The public data excludes raw timing traces.</p>
-<nav><a href="https://github.com/impolitecompany/research/tree/main/simulation">Code and six CSVs</a><a href="simulation/thresholds.csv">Thresholds</a><a href="simulation/detours.csv">Receipts</a><a href="simulation/schema.json">Column definitions</a></nav>
-<h2 id="citation"><span id="cite"></span>Citation</h2><p>Bhadra, Amlandeep. “Who Pays to Warm an Inference Provider?” Impolite Working Paper 02, version 1. Manuscript dated 28 December 2026, released 29 December 2026.</p>
-<nav><a href="citation.bib" download>BibTeX</a><a href="citation.csl.json" download>CSL JSON</a><a href="main.tex">LaTeX</a><a href="paper.md">Markdown</a><a href="https://github.com/impolitecompany/research/tree/abstract-v1">Original abstract</a></nav>
-<h2>Independent review invited</h2><p>Can you identify a missing assumption, counterexample or closely related result? Please include the relevant page or equation.</p>
-<a href="https://github.com/impolitecompany/research/issues">Discuss on GitHub →</a>
-</main></body></html>
+<h3>Can an intermediate step cost less?</h3>
+<p>Work on renting, switching and factory scheduling explains why going through a third option can be cheaper. In our example that option has to answer a real message.</p>
+<ul>
+<li id="ref-ski"><b>Z. Lotker, B. Patt-Shamir and D. Rawitz</b> (2008). <a data-cite="ski" href="https://arxiv.org/abs/0802.2832v1">Rent, Lease or Buy: Randomized Algorithms for Multislope Ski Rental</a>.</li>
+<li id="ref-shop"><b>L. Ai, X. Wu, L. Huang, L. Huang, P. Tang and J. Li</b> (2014). <a data-cite="shop" href="https://arxiv.org/abs/1404.2671v1">The Multi-shop Ski Rental Problem</a>.</li>
+<li id="ref-bandit"><b>D. Simchi-Levi and Y. Xu</b> (2019, revised 2021). <a data-cite="bandit" href="https://arxiv.org/abs/1905.10825v4">Phase Transitions in Bandits with Switching Constraints</a>.</li>
+<li id="ref-shortcut"><b>D. M. Carvalho and M. C. V. Nascimento</b> (2021). <a data-cite="shortcut" href="https://arxiv.org/abs/2101.04677v1">Hybrid matheuristics to solve the integrated lot sizing and scheduling problem on parallel machines with sequence-dependent and non-triangular setup</a>.</li>
+</ul>
+<h3>Where do the prices come from?</h3>
+<p>OpenRouter explains how it keeps a chat with one provider. Anthropic and DeepSeek list prices for reading cached input. The bids on pages 1 and 2 are hypothetical.</p>
+<ul>
+<li id="ref-router"><b>OpenRouter</b> (Accessed 28 December 2026). <a data-cite="router" href="https://openrouter.ai/docs/guides/best-practices/prompt-caching">Prompt Caching, Provider Sticky Routing</a>.</li>
+<li id="ref-claude"><b>Anthropic</b> (Accessed 28 December 2026). <a data-cite="claude" href="https://platform.claude.com/docs/en/about-claude/pricing">Claude pricing, base input and prompt caching</a>.</li>
+<li id="ref-deepseek"><b>DeepSeek</b> (Accessed 28 December 2026). <a data-cite="deepseek" href="https://api-docs.deepseek.com/quick_start/pricing/">Models &amp; Pricing, off-peak API rates</a>.</li>
+</ul>
+<p class="disclosure"><strong>Disclosure.</strong> Impolite has a commercial interest in the system. OpenAI Codex assisted with research, analysis, code and drafting. Anthropic Claude assisted with code and the timing study in the supplement.</p>
+</article>
+<footer><a href="https://impolitecompany.github.io/research/paper.html#S8">Related work in the technical supplement</a><span>3 / 4</span></footer>
+</section>
+<section class="sources" id="sources-2">
+<header><strong>Impolite</strong><span>Sources for page 2 &nbsp; / &nbsp; Working paper 02</span></header>
+<article>
+<h2>Who gets paid and why</h2>
+<h3>How does another answer affect payment?</h3>
+<p>Waggoner and Chen study rewards for agreement. Liu and Chen examine effort. Gao’s team and, separately, Witt and Klinger study incentives to report honestly. Kim and colleagues show why two models can make the same mistake.</p>
+<ul>
+<li id="ref-agree"><b>B. Waggoner and Y. Chen</b> (HCOMP, 2014). <a data-cite="agree" href="https://cdn.aaai.org/ojs/13151/13151-64-16668-1-2-20201228.pdf">Output Agreement Mechanisms and Common Knowledge</a>.</li>
+<li id="ref-liu"><b>Y. Liu and Y. Chen</b> (IJCAI, 2016). <a data-cite="liu" href="https://ijcai.org/proceedings/2016/532">Learning to Incentivize: Eliciting Effort via Output Agreement</a>.</li>
+<li id="ref-peer"><b>A. Gao, J. R. Wright and K. Leyton-Brown</b> (2016). <a data-cite="peer" href="https://arxiv.org/abs/1606.07042v1">Incentivizing Evaluation via Limited Access to Ground Truth: Peer-Prediction Makes Things Worse</a>.</li>
+<li id="ref-witt"><b>L. Witt and L. Klinger</b> (2026). <a data-cite="witt" href="https://arxiv.org/abs/2612.14735v1">Governing AI Agent Swarms via Cost-Aware Multi-Task Peer Prediction</a>.</li>
+<li id="ref-kim"><b>E. Kim, A. Garg, K. Peng and N. Garg</b> (2025). <a data-cite="kim" href="https://arxiv.org/abs/2506.07962v1">Correlated Errors in Large Language Models</a>.</li>
+</ul>
+<h3>What does the auction sell?</h3>
+<p>STAR and IEMAS account for work that carries over between requests. Harris and colleagues auction priority. Rontogiannis and colleagues study reliability. Chen and colleagues model errors by both suppliers and buyers.</p>
+<ul>
+<li id="ref-star"><b>J. Liu, M. Guo, J. Gan and V. Conitzer</b> (2026). <a data-cite="star" href="https://arxiv.org/abs/2610.19316v1">Truthful and Expected-Payment-Optimal Model Routing in Graph-Based Agentic Workflows</a>.</li>
+<li id="ref-iemas"><b>H. Liu, C. Guo, Y. Li, M. Wang, J. Lou, S. Yuan, H. Zhou, C. Wu and J. Li</b> (2026). <a data-cite="iemas" href="https://arxiv.org/abs/2603.17302v1">IEMAS: An Incentive-Efficiency Routing Framework for Open Agentic Web Ecosystems</a>.</li>
+<li id="ref-priority"><b>K. Harris, S. Prasad, A. Trockman, N. Haghtalab and M. I. Jordan</b> (2026). <a data-cite="priority" href="https://arxiv.org/abs/2609.40070v2">Inference Auctions</a>.</li>
+<li id="ref-reliable"><b>D. Rontogiannis, A. Artola Velasco and M. Gomez Rodriguez</b> (2026). <a data-cite="reliable" href="https://arxiv.org/abs/2609.28322v3">Learning the Cost of Reliable Inference</a>.</li>
+<li id="ref-error"><b>H. Chen, Z. Xin, L. Zhang, L. Xue and G. Zhu</b> (2026). <a data-cite="error" href="https://arxiv.org/abs/2608.12719v2">Error-Aware Reverse Auction Mechanism for Large Language Model Routing</a>.</li>
+</ul>
+<h3>What happens when suppliers change their bids?</h3>
+<p>Lewis and Yildirim study competition, and Wei and colleagues examine what a new supplier learns. Hou’s team studies pricing. Gemp’s team studies successive auctions. Farhadi and colleagues ask when to hire another provider. Our examples hold bids fixed within each chat.</p>
+<ul>
+<li id="ref-lewis"><b>T. R. Lewis and H. Yildirim</b> (International Economic Review, 2005). <a data-cite="lewis" href="https://doi.org/10.1111/j.1468-2354.2005.00366.x">Managing Switching Costs in Multiperiod Procurements with Strategic Buyers</a>.</li>
+<li id="ref-wei"><b>Q. Wei, J. Zhang and X. Sun</b> (Journal of Industrial and Management Optimization 17(6), 3559–3580, 2021). <a data-cite="wei" href="https://doi.org/10.3934/jimo.2020133">Incentive contract design for supplier switching with considering learning effect</a>.</li>
+<li id="ref-special"><b>X. Hou, Y. Lu, R. Karanjai, P. Pan, S. Lin, L. Xu and W. Shi</b> (2026). <a data-cite="special" href="https://arxiv.org/abs/2612.08681v1">Specialists Hold, Generalists Discount: Asymmetric Equilibrium in LLM Routing Auctions</a>.</li>
+<li id="ref-sequential"><b>I. Gemp, S. Trivedi, A. Fisch, F. Huot, M. Kaisers, M. Lapata, W. W. Cohen, A. Agarwal, K. Larson and J. Eisenstein</b> (2026). <a data-cite="sequential" href="https://arxiv.org/abs/2610.22201v1">Decentralized LLM Workflows via Sequential Auctions</a>.</li>
+<li id="ref-gradual"><b>F. Farhadi, M. Chli and N. R. Jennings</b> (2021). <a data-cite="gradual" href="https://arxiv.org/abs/2110.12846v1">Optimal Auction Design for the Gradual Procurement of Strategic Service Provider Agents</a>.</li>
+</ul>
+<h3>Who settles a dispute?</h3>
+<p>GenLayer describes voting on a proposed result. Draft ERC-8183 gives an evaluator the power to release funds. Our example uses a judge who chooses between two answers.</p>
+<ul>
+<li id="ref-genlayer"><b>GenLayer</b> (Accessed 28 December 2026). <a data-cite="genlayer" href="https://docs.genlayer.com/understand-genlayer-protocol/optimistic-democracy-how-genlayer-works">How GenLayer works</a>.</li>
+<li id="ref-erc"><b>Davide Crapis, Bryan Lim, Tay Weixiong and Chooi Zuhwa</b> (Draft, 2026). <a data-cite="erc" href="https://eips.ethereum.org/EIPS/eip-8183">ERC-8183: Agentic Commerce</a>.</li>
+</ul>
+</article>
+<footer><a href="https://impolitecompany.github.io/research/paper.html#S8">Related work in the technical supplement</a><span>4 / 4</span></footer>
+</section>
+<aside class="resources" aria-label="Citation and supporting materials">
+<h2 id="citation"><span id="cite"></span>Cite the paper</h2>
+<p>Amlandeep Bhadra. “Who Pays to Warm an Inference Provider?” Impolite Working Paper 02, short edition, 30 December 2026.</p>
+<nav><a href="short.bib">BibTeX</a><a href="short.csl.json">CSL JSON</a><a href="short.md">Markdown</a><a href="https://github.com/impolitecompany/research">GitHub</a></nav>
+<h2 id="data">Technical supplement and data</h2>
+<p>The original 16-page paper includes the proof, the full set of bids and the tests behind these examples.</p>
+<nav><a href="paper.html">Read the supplement</a><a href="Who-Pays-to-Warm-an-Inference-Provider.pdf">Supplement PDF</a><a href="main.tex">LaTeX</a><a href="https://github.com/impolitecompany/research/tree/paper-02-v1/simulation">Simulations</a><a href="simulation/schema.json">Data dictionary</a><a href="https://github.com/impolitecompany/research/issues">Feedback</a></nav>
+</aside>
+</main>
+</body>
+</html>
